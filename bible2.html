@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>말씀과 찬양 · 개역한글판 & 새찬송가</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/gh/joungkyun/font-d2coding/d2coding.css" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --app-font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --reading-size: 17px;
+      --reading-lh: 1.8;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; overscroll-behavior-y: none; }
+    .reading-content { font-family: var(--app-font); font-size: var(--reading-size); line-height: var(--reading-lh); word-break: keep-all; overflow-wrap: break-word; }
+    button { white-space: nowrap; }
+    button.wrap-allowed { white-space: normal; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideFromRight { from { opacity: 0.4; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideFromLeft { from { opacity: 0.4; transform: translateX(-24px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .anim-slide-right { animation: slideFromRight 0.22s ease-out; }
+    .anim-slide-left { animation: slideFromLeft 0.22s ease-out; }
+    .anim-fade-up { animation: fadeUp 0.2s ease-out; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #e2e8f0; outline: none; }
+    .dark input[type="range"] { background: #334155; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #4f46e5; cursor: pointer; box-shadow: 0 2px 6px rgba(79,70,229,0.4); border: 2px solid white; }
+    .dark input[type="range"]::-webkit-slider-thumb { background: #818cf8; border-color: #1e293b; }
+  </style>
+</head>
+<body class="bg-slate-200/80 dark:bg-black text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200">
+  <div id="app" class="relative mx-auto w-full max-w-[480px] min-h-screen bg-slate-50 dark:bg-slate-950 shadow-2xl flex flex-col overflow-x-hidden transition-colors duration-200">
+    <main id="mainContent" class="flex-1 pb-[88px] overflow-y-auto no-scrollbar"></main>
+
+    <!-- 하단 탭 네비게이션 -->
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 safe-bottom transition-colors duration-200">
+      <div class="grid grid-cols-5 h-[68px] px-1">
+        <button data-tab="bible" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 6v7"/><path d="M9.5 8.5h5"/></svg>
+          <span class="text-[11px] font-medium">성경</span>
+        </button>
+        <button data-tab="hymn" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span class="text-[11px] font-medium">찬송</span>
+        </button>
+        <button data-tab="search" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="text-[11px] font-medium">검색</span>
+        </button>
+        <button data-tab="log" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="text-[11px] font-medium">기록</span>
+        </button>
+        <button data-tab="settings" class="nav-tab flex flex-col items-center justify-center gap-1 rounded-2xl transition-all active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="text-[11px] font-medium">설정</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 모달 -->
+    <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm">
+      <div id="modalBox" class="w-full max-w-[480px] max-h-[85vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col anim-fade-up"></div>
+    </div>
+
+    <!-- 토스트 -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
+      <div id="toastInner" class="px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-slate-100/95 text-white dark:text-slate-900 text-xs font-medium shadow-lg whitespace-nowrap">알림</div>
+    </div>
+  </div>
+
+  <script>
+    // 성경 66권 메타데이터 (총 1,189장)
+    const BIBLE_BOOKS = [
+      { id: 'gen', name: '창세기', testament: 'OT', totalChapters: 50 },
+      { id: 'exo', name: '출애굽기', testament: 'OT', totalChapters: 40 },
+      { id: 'lev', name: '레위기', testament: 'OT', totalChapters: 27 },
+      { id: 'num', name: '민수기', testament: 'OT', totalChapters: 36 },
+      { id: 'deu', name: '신명기', testament: 'OT', totalChapters: 34 },
+      { id: 'jos', name: '여호수아', testament: 'OT', totalChapters: 24 },
+      { id: 'jdg', name: '사사기', testament: 'OT', totalChapters: 21 },
+      { id: 'rut', name: '룻기', testament: 'OT', totalChapters: 4 },
+      { id: '1sa', name: '사무엘상', testament: 'OT', totalChapters: 31 },
+      { id: '2sa', name: '사무엘하', testament: 'OT', totalChapters: 24 },
+      { id: '1ki', name: '열왕기상', testament: 'OT', totalChapters: 22 },
+      { id: '2ki', name: '열왕기하', testament: 'OT', totalChapters: 25 },
+      { id: '1ch', name: '역대상', testament: 'OT', totalChapters: 29 },
+      { id: '2ch', name: '역대하', testament: 'OT', totalChapters: 36 },
+      { id: 'ezr', name: '에스라', testament: 'OT', totalChapters: 10 },
+      { id: 'neh', name: '느헤미야', testament: 'OT', totalChapters: 13 },
+      { id: 'est', name: '에스더', testament: 'OT', totalChapters: 10 },
+      { id: 'job', name: '욥기', testament: 'OT', totalChapters: 42 },
+      { id: 'psa', name: '시편', testament: 'OT', totalChapters: 150 },
+      { id: 'pro', name: '잠언', testament: 'OT', totalChapters: 31 },
+      { id: 'ecc', name: '전도서', testament: 'OT', totalChapters: 12 },
+      { id: 'sng', name: '아가', testament: 'OT', totalChapters: 8 },
+      { id: 'isa', name: '이사야', testament: 'OT', totalChapters: 66 },
+      { id: 'jer', name: '예레미야', testament: 'OT', totalChapters: 52 },
+      { id: 'lam', name: '예레미야애가', testament: 'OT', totalChapters: 5 },
+      { id: 'ezk', name: '에스겔', testament: 'OT', totalChapters: 48 },
+      { id: 'dan', name: '다니엘', testament: 'OT', totalChapters: 12 },
+      { id: 'hos', name: '호세아', testament: 'OT', totalChapters: 14 },
+      { id: 'jol', name: '요엘', testament: 'OT', totalChapters: 3 },
+      { id: 'amo', name: '아모스', testament: 'OT', totalChapters: 9 },
+      { id: 'oba', name: '오바댜', testament: 'OT', totalChapters: 1 },
+      { id: 'jon', name: '요나', testament: 'OT', totalChapters: 4 },
+      { id: 'mic', name: '미가', testament: 'OT', totalChapters: 7 },
+      { id: 'nam', name: '나훔', testament: 'OT', totalChapters: 3 },
+      { id: 'hab', name: '하박국', testament: 'OT', totalChapters: 3 },
+      { id: 'zep', name: '스바냐', testament: 'OT', totalChapters: 3 },
+      { id: 'hag', name: '학개', testament: 'OT', totalChapters: 2 },
+      { id: 'zec', name: '스가랴', testament: 'OT', totalChapters: 14 },
+      { id: 'mal', name: '말라기', testament: 'OT', totalChapters: 4 },
+      { id: 'mat', name: '마태복음', testament: 'NT', totalChapters: 28 },
+      { id: 'mrk', name: '마가복음', testament: 'NT', totalChapters: 16 },
+      { id: 'luk', name: '누가복음', testament: 'NT', totalChapters: 24 },
+      { id: 'jhn', name: '요한복음', testament: 'NT', totalChapters: 21 },
+      { id: 'act', name: '사도행전', testament: 'NT', totalChapters: 28 },
+      { id: 'rom', name: '로마서', testament: 'NT', totalChapters: 16 },
+      { id: '1co', name: '고린도전서', testament: 'NT', totalChapters: 16 },
+      { id: '2co', name: '고린도후서', testament: 'NT', totalChapters: 13 },
+      { id: 'gal', name: '갈라디아서', testament: 'NT', totalChapters: 6 },
+      { id: 'eph', name: '에베소서', testament: 'NT', totalChapters: 6 },
+      { id: 'php', name: '빌립보서', testament: 'NT', totalChapters: 4 },
+      { id: 'col', name: '골로새서', testament: 'NT', totalChapters: 4 },
+      { id: '1th', name: '데살로니가전서', testament: 'NT', totalChapters: 5 },
+      { id: '2th', name: '데살로니가후서', testament: 'NT', totalChapters: 3 },
+      { id: '1ti', name: '디모데전서', testament: 'NT', totalChapters: 6 },
+      { id: '2ti', name: '디모데후서', testament: 'NT', totalChapters: 4 },
+      { id: 'tit', name: '디도서', testament: 'NT', totalChapters: 3 },
+      { id: 'phm', name: '빌레몬서', testament: 'NT', totalChapters: 1 },
+      { id: 'heb', name: '히브리서', testament: 'NT', totalChapters: 13 },
+      { id: 'jas', name: '야고보서', testament: 'NT', totalChapters: 5 },
+      { id: '1pe', name: '베드로전서', testament: 'NT', totalChapters: 5 },
+      { id: '2pe', name: '베드로후서', testament: 'NT', totalChapters: 3 },
+      { id: '1jn', name: '요한일서', testament: 'NT', totalChapters: 5 },
+      { id: '2jn', name: '요한이서', testament: 'NT', totalChapters: 1 },
+      { id: '3jn', name: '요한삼서', testament: 'NT', totalChapters: 1 },
+      { id: 'jud', name: '유다서', testament: 'NT', totalChapters: 1 },
+      { id: 'rev', name: '요한계시록', testament: 'NT', totalChapters: 22 }
+    ];
+    const TOTAL_BIBLE_CHAPTERS = BIBLE_BOOKS.reduce((s, b) => s + b.totalChapters, 0);
+
+    // 새찬송가 1~645장 인덱스 (샘플 가사 없음)
+    const HYMNS = Array.from({ length: 645 }, (_, i) => ({
+      num: i + 1,
+      title: `새찬송가 ${i + 1}장`
+    }));
+
+    const STORAGE_KEY = 'korean_bible_hymn_clean_v1';
+    const DEFAULT_STATE = {
+      activeTab: 'bible',
+      bible: { mode: 'books', testament: 'OT', bookId: 'gen', chapter: 1 },
+      hymn: { num: 1 },
+      search: { query: '', filter: 'all' },
+      logs: [{ id: 'log-1', name: '1독', createdAt: new Date().toISOString().slice(0, 10), readMap: {} }],
+      activeLogId: 'log-1',
+      log: { mode: 'books', testament: 'OT', bookId: 'gen' },
+      settings: { fontFamily: 'gothic', fontSize: 17, lineHeight: 1.8, theme: 'system' },
+      customBible: {},
+      customHymnLyrics: {},
+      customHymnScores: {}
+    };
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STATE);
+        const p = JSON.parse(raw);
+        return {
+          ...clone(DEFAULT_STATE),
+          ...p,
+          bible: { ...DEFAULT_STATE.bible, ...(p.bible || {}) },
+          hymn: { ...DEFAULT_STATE.hymn, ...(p.hymn || {}) },
+          search: { ...DEFAULT_STATE.search, ...(p.search || {}) },
+          log: { ...DEFAULT_STATE.log, ...(p.log || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
+          logs: (Array.isArray(p.logs) && p.logs.length > 0) ? p.logs : clone(DEFAULT_STATE.logs),
+          customBible: p.customBible || {},
+          customHymnLyrics: p.customHymnLyrics || {},
+          customHymnScores: p.customHymnScores || {}
+        };
+      } catch {
+        return clone(DEFAULT_STATE);
+      }
+    }
+    let state = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function getActiveLog() { return state.logs.find(l => l.id === state.activeLogId) || state.logs[0]; }
+    function getLogReadCount(log) { return Object.values(log.readMap || {}).reduce((s, a) => s + (Array.isArray(a) ? a.length : 0), 0); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastInner').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-[-10px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-[-10px]');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function applyThemeAndTypography() {
+      const root = document.documentElement;
+      const t = state.settings.theme;
+      const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.classList.toggle('dark', dark);
+      const fontMap = {
+        gothic: "'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif",
+        gungsuh: "'Gungsuh', 'GungsuhChe', 'Noto Serif KR', serif",
+        d2coding: "'D2Coding', ui-monospace, monospace"
+      };
+      root.style.setProperty('--app-font', fontMap[state.settings.fontFamily] || fontMap.gothic);
+      root.style.setProperty('--reading-size', `${state.settings.fontSize}px`);
+      root.style.setProperty('--reading-lh', `${state.settings.lineHeight}`);
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      if (state.settings.theme === 'system') applyThemeAndTypography();
+    });
+
+    function updateNavActive() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-indigo-400', active);
+        btn.classList.toggle('text-slate-400', !active);
+        btn.classList.toggle('dark:text-slate-500', !active);
+      });
+    }
+
+    function attachSwipe(el, onLeft, onRight) {
+      if (!el) return;
+      let startX = 0, startY = 0;
+      el.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; startY = e.changedTouches[0].screenY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].screenX - startX;
+        const dy = e.changedTouches[0].screenY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) onLeft(); else onRight();
+        }
+      }, { passive: true });
+    }
+
+    function render(animDir) {
+      applyThemeAndTypography();
+      updateNavActive();
+      const container = document.getElementById('mainContent');
+      if (state.activeTab === 'bible') renderBible(container, animDir);
+      else if (state.activeTab === 'hymn') renderHymn(container, animDir);
+      else if (state.activeTab === 'search') renderSearch(container);
+      else if (state.activeTab === 'log') renderLog(container);
+      else renderSettings(container);
+    }
+
+    // ==================== 성경 탭 ====================
+    function renderBible(container, animDir) {
+      if (state.bible.mode === 'books') return renderBibleBooks(container);
+      if (state.bible.mode === 'chapters') return renderBibleChapters(container);
+      const book = BIBLE_BOOKS.find(b => b.id === state.bible.bookId) || BIBLE_BOOKS[0];
+      const key = `${book.id}-${state.bible.chapter}`;
+      const verses = Array.isArray(state.customBible[key]) ? state.customBible[key] : [];
+      const animClass = animDir === 'right' ? 'anim-slide-right' : animDir === 'left' ? 'anim-slide-left' : 'anim-fade-up';
+      const activeLog = getActiveLog();
+      const isRead = (activeLog.readMap[book.id] || []).includes(state.bible.chapter);
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="openBibleBooks()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">말씀 선택</button>
+          <button onclick="openBibleChapters('${book.id}')" class="px-3 py-1.5 rounded-xl text-sm font-bold text-slate-900 dark:text-white active:scale-95">${esc(book.name)} ${state.bible.chapter}장 ▾</button>
+          <button onclick="toggleChapterRead('${book.id}', ${state.bible.chapter})" class="px-3 py-1.5 rounded-xl text-xs font-semibold active:scale-95 ${isRead ? 'bg-emerald-500 text-white' : 'bg-brand-50 dark:bg-indigo-500/15 text-brand-700 dark:text-indigo-300'}">${isRead ? '읽음 ✓' : '읽음'}</button>
+        </header>
+        <div id="bibleSwipeArea" class="px-4 py-5 ${animClass}">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/70 dark:border-slate-800 shadow-sm reading-content space-y-4">
+            ${verses.length > 0
+              ? verses.map((v, i) => `<p><span class="text-xs font-bold text-brand-600 dark:text-indigo-400 mr-2">${i + 1}</span>${esc(v)}</p>`).join('')
+              : `<div class="py-12 text-center space-y-3">
+                   <p class="text-xs text-slate-400 leading-relaxed">등록된 ${esc(book.name)} ${state.bible.chapter}장 본문이 없습니다.</p>
+                   <div class="flex items-center justify-center gap-2">
+                     <button onclick="openEditBibleModal('${book.id}', ${state.bible.chapter})" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold active:scale-95">본문 직접 입력</button>
+                   </div>
+                 </div>`
+            }
+          </div>
+          ${verses.length > 0 ? `<div class="mt-3 text-right"><button onclick="openEditBibleModal('${book.id}', ${state.bible.chapter})" class="text-[11px] font-semibold text-slate-400 hover:text-brand-600">본문 수정</button></div>` : ''}
+          <div class="mt-6 text-center text-[11px] text-slate-400">← 좌우로 스와이프하여 이전/다음 장으로 이동 →</div>
+        </div>
+        <div class="fixed bottom-[80px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-2 py-1.5 rounded-full shadow-lg border border-slate-200/80 dark:border-slate-700/80">
+          <button onclick="stepChapter(-1, 'left')" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95">← 이전</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700"></span>
+          <button onclick="openBibleBooks()" class="px-3 py-2 rounded-full text-xs font-semibold text-brand-600 dark:text-indigo-400 active:scale-95">말씀선택</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700"></span>
+          <button onclick="stepChapter(1, 'right')" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95">다음 →</button>
+        </div>
+      `;
+      attachSwipe(document.getElementById('bibleSwipeArea'), () => stepChapter(1, 'right'), () => stepChapter(-1, 'left'));
+    }
+
+    function renderBibleBooks(container) {
+      const books = BIBLE_BOOKS.filter(b => b.testament === state.bible.testament);
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+          <h1 class="text-base font-bold">성경 말씀</h1>
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+            <button onclick="setBibleTestament('OT')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.bible.testament === 'OT' ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">구약</button>
+            <button onclick="setBibleTestament('NT')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${state.bible.testament === 'NT' ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">신약</button>
+          </div>
+        </header>
+        <div class="p-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+          ${books.map(b => `
+            <button onclick="openBibleChapters('${b.id}')" class="h-11 px-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:border-brand-500 active:scale-95 truncate shadow-sm">${esc(b.name)}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBibleChapters(container) {
+      const book = BIBLE_BOOKS.find(b => b.id === state.bible.bookId) || BIBLE_BOOKS[0];
+      const activeLog = getActiveLog();
+      const readList = activeLog.readMap[book.id] || [];
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="openBibleBooks()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">← 말씀</button>
+          <h1 class="text-sm font-bold">${esc(book.name)} (${book.totalChapters}장)</h1>
+          <span class="w-12"></span>
+        </header>
+        <div class="p-4 grid grid-cols-5 sm:grid-cols-6 gap-2">
+          ${Array.from({ length: book.totalChapters }, (_, i) => i + 1).map(ch => {
+            const done = readList.includes(ch);
+            return `<button onclick="goToBible('${book.id}', ${ch})" class="h-11 rounded-xl text-sm font-bold border active:scale-95 shadow-sm ${done ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'}">${ch}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function setBibleTestament(t) { state.bible.testament = t; saveState(); render(); }
+    function openBibleBooks() { state.bible.mode = 'books'; saveState(); render(); }
+    function openBibleChapters(bookId) { state.bible.bookId = bookId; state.bible.mode = 'chapters'; saveState(); render(); }
+    function goToBible(bookId, ch) { state.activeTab = 'bible'; state.bible.bookId = bookId; state.bible.chapter = ch; state.bible.mode = 'read'; saveState(); render('right'); }
+    function stepChapter(dir, anim) {
+      let idx = BIBLE_BOOKS.findIndex(b => b.id === state.bible.bookId);
+      let ch = state.bible.chapter + dir;
+      if (ch < 1) { idx = (idx - 1 + BIBLE_BOOKS.length) % BIBLE_BOOKS.length; ch = BIBLE_BOOKS[idx].totalChapters; }
+      else if (ch > BIBLE_BOOKS[idx].totalChapters) { idx = (idx + 1) % BIBLE_BOOKS.length; ch = 1; }
+      state.bible.bookId = BIBLE_BOOKS[idx].id; state.bible.chapter = ch; saveState(); render(anim);
+    }
+    function toggleChapterRead(bookId, ch) {
+      const log = getActiveLog();
+      if (!log.readMap[bookId]) log.readMap[bookId] = [];
+      const arr = log.readMap[bookId];
+      const i = arr.indexOf(ch);
+      if (i >= 0) arr.splice(i, 1); else arr.push(ch);
+      saveState(); render();
+    }
+
+    // ==================== 찬송 탭 ====================
+    function renderHymn(container, animDir) {
+      const hymn = HYMNS.find(h => h.num === state.hymn.num) || HYMNS[0];
+      const animClass = animDir === 'right' ? 'anim-slide-right' : animDir === 'left' ? 'anim-slide-left' : 'anim-fade-up';
+      const customText = state.customHymnLyrics[hymn.num] || '';
+      const customScore = state.customHymnScores[hymn.num] || '';
+      const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(`새찬송가 ${hymn.num}장 가사 악보`)}`;
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-brand-600 dark:text-indigo-400">새찬송가 (1~645장)</div>
+            <div class="text-sm font-bold truncate">${esc(hymn.title)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openHymnSearchModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold active:scale-95">장수검색</button>
+          </div>
+        </header>
+        <div id="hymnSwipeArea" class="px-4 py-4 space-y-4 ${animClass}">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">악보</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="triggerHymnScoreUpload()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold active:scale-95">${customScore ? '악보 교체' : '이미지 등록'}</button>
+                ${customScore ? `<button onclick="removeHymnScore(${hymn.num})" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 text-[11px] font-semibold active:scale-95">삭제</button>` : ''}
+                <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-indigo-500/15 text-brand-700 dark:text-indigo-300 text-[11px] font-semibold">검색 ↗</a>
+              </div>
+            </div>
+            <input id="hymnScoreInput" type="file" accept="image/*" class="hidden" onchange="handleHymnScoreFile(event, ${hymn.num})" />
+            ${customScore
+              ? `<img src="${customScore}" alt="새찬송가 ${hymn.num}장 악보" class="w-full h-auto rounded-xl border border-slate-200/70 dark:border-slate-700" />`
+              : `<div class="py-8 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">등록된 악보 이미지가 없습니다.</div>`
+            }
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">가사</span>
+              <button onclick="openEditHymnLyricsModal(${hymn.num})" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold active:scale-95">${customText ? '가사 수정' : '가사 입력'}</button>
+            </div>
+            <div class="reading-content whitespace-pre-line">
+              ${customText ? esc(customText) : `<div class="py-6 text-center text-xs text-slate-400">등록된 가사가 없습니다.</div>`}
+            </div>
+          </div>
+
+          <div class="pt-2 text-center text-[11px] text-slate-400">← 좌우로 스와이프하여 이전/다음 찬송으로 이동 →</div>
+        </div>
+        <div class="fixed bottom-[80px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl px-2 py-1.5 rounded-full shadow-lg border border-slate-200/80 dark:border-slate-700/80">
+          <button onclick="stepHymn(-1, 'left')" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95">← 이전</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700"></span>
+          <button onclick="openHymnSearchModal()" class="px-3 py-2 rounded-full text-xs font-semibold text-brand-600 dark:text-indigo-400 active:scale-95">${hymn.num}장</button>
+          <span class="w-px h-4 bg-slate-200 dark:bg-slate-700"></span>
+          <button onclick="stepHymn(1, 'right')" class="px-4 py-2 rounded-full text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95">다음 →</button>
+        </div>
+      `;
+      attachSwipe(document.getElementById('hymnSwipeArea'), () => stepHymn(1, 'right'), () => stepHymn(-1, 'left'));
+    }
+
+    function stepHymn(dir, anim) {
+      let n = state.hymn.num + dir;
+      if (n < 1) n = 645; if (n > 645) n = 1;
+      state.hymn.num = n; saveState(); render(anim);
+    }
+    function triggerHymnScoreUpload() { const el = document.getElementById('hymnScoreInput'); if (el) { el.value = ''; el.click(); } }
+    function handleHymnScoreFile(e, num) {
+      const file = e.target.files?.[0]; if (!file) return;
+      if (file.size > 2 * 1024 * 1024) return showToast('2MB 이하의 이미지를 선택해 주세요.');
+      const r = new FileReader();
+      r.onload = () => { state.customHymnScores[num] = String(r.result); saveState(); render(); showToast(`새찬송가 ${num}장 악보가 등록되었습니다.`); };
+      r.readAsDataURL(file);
+    }
+    function removeHymnScore(num) { delete state.customHymnScores[num]; saveState(); render(); showToast('악보가 삭제되었습니다.'); }
+    function goToHymn(num) { state.activeTab = 'hymn'; state.hymn.num = num; saveState(); render('right'); }
+
+    // ==================== 검색 탭 ====================
+    function renderSearch(container) {
+      const q = (state.search.query || '').trim();
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-4 py-3 space-y-2.5">
+          <h1 class="text-base font-bold">통합 검색</h1>
+          <input id="searchInput" type="search" value="${esc(q)}" placeholder="성경(책/등록 본문), 찬송(번호/등록 가사) 검색..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-brand-500" />
+          <div class="flex gap-1.5">
+            ${[['all','전체'],['bible','성경'],['hymn','찬송']].map(([k,l]) => `<button onclick="setSearchFilter('${k}')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${state.search.filter===k ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${l}</button>`).join('')}
+          </div>
+        </header>
+        <div id="searchResults" class="p-4 space-y-2.5"></div>
+      `;
+      document.getElementById('searchInput').addEventListener('input', e => { state.search.query = e.target.value; renderSearchResults(); });
+      renderSearchResults();
+    }
+
+    function setSearchFilter(f) { state.search.filter = f; render(null); }
+    function renderSearchResults() {
+      const box = document.getElementById('searchResults'); if (!box) return;
+      const q = (state.search.query || '').trim().toLowerCase();
+      if (!q) { box.innerHTML = `<p class="text-center text-xs text-slate-400 py-12">검색어를 입력해 주세요.</p>`; return; }
+      const html = [];
+      if (state.search.filter !== 'hymn') {
+        BIBLE_BOOKS.filter(b => b.name.includes(q)).forEach(b => {
+          html.push(`<button onclick="goToBible('${b.id}', 1)" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm"><div class="text-xs font-bold text-brand-600 dark:text-indigo-400">성경</div><div class="text-sm font-semibold">${esc(b.name)} (${b.totalChapters}장)</div></button>`);
+        });
+        Object.entries(state.customBible).forEach(([key, arr]) => {
+          const [bookId, ch] = key.split('-');
+          const book = BIBLE_BOOKS.find(b => b.id === bookId);
+          if (!Array.isArray(arr)) return;
+          arr.forEach(text => {
+            if (text.toLowerCase().includes(q)) {
+              html.push(`<button onclick="goToBible('${bookId}', ${ch})" class="w-full text-left wrap-allowed p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm"><div class="text-xs font-bold text-brand-600 dark:text-indigo-400 mb-1">${esc(book ? book.name : bookId)} ${ch}장</div><div class="text-xs text-slate-700 dark:text-slate-300">${esc(text)}</div></button>`);
+            }
+          });
+        });
+      }
+      if (state.search.filter !== 'bible') {
+        HYMNS.filter(h => String(h.num).includes(q) || h.title.toLowerCase().includes(q) || (state.customHymnLyrics[h.num] || '').toLowerCase().includes(q))
+          .slice(0, 30)
+          .forEach(h => {
+            html.push(`<button onclick="goToHymn(${h.num})" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm"><div class="text-xs font-bold text-amber-600 dark:text-amber-400">새찬송가</div><div class="text-sm font-semibold">${esc(h.title)}</div></button>`);
+          });
+      }
+      box.innerHTML = html.length ? html.join('') : `<p class="text-center text-xs text-slate-400 py-12">검색 결과가 없습니다.</p>`;
+    }
+
+    // ==================== 기록 탭 (말씀 선택 -> 기록 화면 전환) ====================
+    function renderLog(container) {
+      if (state.log.mode === 'chapters') return renderLogChapters(container);
+      const log = getActiveLog();
+      const readCount = getLogReadCount(log);
+      const pct = Math.round((readCount / TOTAL_BIBLE_CHAPTERS) * 100);
+      const books = BIBLE_BOOKS.filter(b => b.testament === state.log.testament);
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-4 py-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="text-base font-bold">통독 기록</h1>
+            <div class="flex gap-1.5">
+              <button onclick="openAddLogModal()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-semibold active:scale-95">+ 추가</button>
+              <button onclick="deleteActiveLog()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold active:scale-95">삭제</button>
+            </div>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${state.logs.map(l => `<button onclick="selectLog('${l.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${l.id === log.id ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${esc(l.name)}</button>`).join('')}
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold"><span>진행률 (${readCount}/${TOTAL_BIBLE_CHAPTERS}장)</span><span class="text-brand-600 dark:text-indigo-400">${pct}%</span></div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-brand-600 transition-all" style="width:${pct}%"></div></div>
+          </div>
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl gap-1">
+            <button onclick="setLogTestament('OT')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${state.log.testament==='OT' ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">구약 (39권)</button>
+            <button onclick="setLogTestament('NT')" class="flex-1 py-1.5 rounded-lg text-xs font-bold ${state.log.testament==='NT' ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-indigo-400 shadow-sm' : 'text-slate-500'}">신약 (27권)</button>
+          </div>
+        </header>
+        <div class="p-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+          ${books.map(b => {
+            const r = (log.readMap[b.id] || []).length;
+            const done = r >= b.totalChapters;
+            return `<button onclick="openLogBookChapters('${b.id}')" class="h-12 px-1.5 rounded-xl border flex flex-col items-center justify-center active:scale-95 shadow-sm ${done ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-800 dark:text-slate-100'}">
+              <span class="text-xs font-bold truncate max-w-full">${esc(b.name)}</span>
+              <span class="text-[10px] ${done ? 'text-emerald-50' : 'text-slate-400'}">${r}/${b.totalChapters}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderLogChapters(container) {
+      const log = getActiveLog();
+      const book = BIBLE_BOOKS.find(b => b.id === state.log.bookId) || BIBLE_BOOKS[0];
+      const readList = log.readMap[book.id] || [];
+      const doneCount = readList.length;
+      const isAllDone = doneCount >= book.totalChapters;
+
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between gap-2">
+          <button onclick="backToLogBooks()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">← 목록</button>
+          <div class="text-center">
+            <div class="text-sm font-bold">${esc(book.name)}</div>
+            <div class="text-[10px] font-semibold ${isAllDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${doneCount} / ${book.totalChapters}장 읽음</div>
+          </div>
+          <button onclick="toggleBookAllChapters('${book.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold active:scale-95 ${isAllDone ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-brand-600 text-white'}">${isAllDone ? '전체해제' : '전체선택'}</button>
+        </header>
+        <div class="p-4 grid grid-cols-5 sm:grid-cols-6 gap-2.5">
+          ${Array.from({ length: book.totalChapters }, (_, i) => i + 1).map(ch => {
+            const done = readList.includes(ch);
+            return `<button onclick="toggleChapterRead('${book.id}', ${ch})" class="h-12 rounded-xl text-sm font-bold border active:scale-95 shadow-sm transition-colors ${done ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100'}">${ch}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectLog(id) { state.activeLogId = id; saveState(); render(); }
+    function setLogTestament(t) { state.log.testament = t; saveState(); render(); }
+    function openLogBookChapters(bookId) { state.log.bookId = bookId; state.log.mode = 'chapters'; saveState(); render(); }
+    function backToLogBooks() { state.log.mode = 'books'; saveState(); render(); }
+    function toggleBookAllChapters(bookId) {
+      const book = BIBLE_BOOKS.find(b => b.id === bookId);
+      const log = getActiveLog();
+      const cur = log.readMap[bookId] || [];
+      log.readMap[bookId] = cur.length >= book.totalChapters ? [] : Array.from({ length: book.totalChapters }, (_, i) => i + 1);
+      saveState(); render();
+    }
+    function deleteActiveLog() {
+      const log = getActiveLog();
+      if (getLogReadCount(log) < TOTAL_BIBLE_CHAPTERS) return showToast('끝까지 다 읽은 기록(1,189장)만 삭제할 수 있습니다.');
+      if (state.logs.length <= 1) return showToast('최소 1개의 기록은 유지되어야 합니다.');
+      state.logs = state.logs.filter(l => l.id !== log.id);
+      state.activeLogId = state.logs[0].id;
+      saveState(); render(); showToast('완독 기록이 삭제되었습니다.');
+    }
+
+    // ==================== 설정 탭 ====================
+    function renderSettings(container) {
+      const s = state.settings;
+      container.innerHTML = `
+        <header class="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800 px-4 py-3">
+          <h1 class="text-base font-bold">설정</h1>
+        </header>
+        <div class="p-4 space-y-4">
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+            <h2 class="text-sm font-bold">화면 및 글꼴</h2>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 mb-2">글꼴</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[['gothic','고딕체'],['gungsuh','궁서체'],['d2coding','D2Coding']].map(([k,l]) => `
+                  <button onclick="setFontFamily('${k}')" class="py-2.5 rounded-xl text-xs font-semibold border active:scale-95 ${s.fontFamily === k ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5"><span>글자 크기</span><span>${s.fontSize}px</span></div>
+              <input type="range" min="13" max="26" step="1" value="${s.fontSize}" class="w-full" oninput="setFontSize(this.value)" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1.5"><span>줄 간격</span><span>${s.lineHeight}</span></div>
+              <input type="range" min="1.3" max="2.4" step="0.1" value="${s.lineHeight}" class="w-full" oninput="setLineHeight(this.value)" />
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 mb-2">테마</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[['system','폰설정'],['light','화이트'],['dark','다크']].map(([k,l]) => `
+                  <button onclick="setTheme('${k}')" class="py-2.5 rounded-xl text-xs font-semibold border active:scale-95 ${s.theme === k ? 'bg-brand-600 text-white border-brand-600' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <h2 class="text-sm font-bold">데이터 관리</h2>
+            <button id="btnLoadGitHubBible" onclick="loadKrvFromGitHub()" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold active:scale-95 transition-colors">
+              개역한글판 성경 불러오기 (GitHub)
+            </button>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              GitHub 공개 저장소(thiagobodruk/bible)에서 개역한글판 66권 전체 본문을 내려받아 기기에 저장합니다.
+            </p>
+            <button onclick="triggerHymnTxtUpload()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold active:scale-95 transition-colors">
+              찬송가 TXT 일괄 불러오기 (다중 선택)
+            </button>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              압축을 푼 .txt 파일을 여러 개 선택하면 파일명(예: 001.txt, 새찬송가 1장.txt)의 숫자를 인식해 자동으로 등록합니다. (UTF-8 / EUC-KR 자동 지원)
+            </p>
+            <input id="hymnTxtFileInput" type="file" accept=".txt,text/plain" multiple class="hidden" onchange="handleHymnTxtFiles(event)" />
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="backupData()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold active:scale-95">백업</button>
+              <button onclick="triggerRestore()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold active:scale-95">복구</button>
+              <button onclick="openResetModal()" class="py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold active:scale-95">초기화</button>
+            </div>
+            <input id="restoreFileInput" type="file" accept="application/json,.json" class="hidden" onchange="handleRestoreFile(event)" />
+          </section>
+        </div>
+      `;
+    }
+
+    function setFontFamily(f) { state.settings.fontFamily = f; saveState(); render(); }
+    function setFontSize(v) { state.settings.fontSize = Number(v); saveState(); applyThemeAndTypography(); }
+    function setLineHeight(v) { state.settings.lineHeight = Number(v); saveState(); applyThemeAndTypography(); }
+    function setTheme(t) { state.settings.theme = t; saveState(); render(); }
+
+    // GitHub 공개 저장소에서 개역한글판 성경 JSON 불러오기
+    async function loadKrvFromGitHub() {
+      const btn = document.getElementById('btnLoadGitHubBible');
+      const urls = [
+        'https://raw.githubusercontent.com/thiagobodruk/bible/master/json/ko_krv.json',
+        'https://raw.githubusercontent.com/thiagobodruk/bible/master/json/ko_ko.json'
+      ];
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '개역한글판 불러오는 중...';
+      }
+      try {
+        let data = null;
+        for (const url of urls) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const rawText = (await res.text()).replace(/^\uFEFF/, '');
+            const parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed) && parsed.length >= 66) {
+              data = parsed;
+              break;
+            }
+          } catch {}
+        }
+        if (!data) throw new Error('fetch failed');
+
+        let chapterCount = 0;
+        data.forEach((bookObj, idx) => {
+          const bookMeta = BIBLE_BOOKS[idx];
+          if (!bookMeta || !Array.isArray(bookObj.chapters)) return;
+          bookObj.chapters.forEach((verses, chIdx) => {
+            if (!Array.isArray(verses)) return;
+            state.customBible[`${bookMeta.id}-${chIdx + 1}`] = verses.map(v => String(v));
+            chapterCount++;
+          });
+        });
+
+        saveState();
+        render();
+        showToast(`개역한글판 성경 ${chapterCount}개 장을 불러왔습니다.`);
+      } catch {
+        showToast('GitHub에서 성경을 불러오지 못했습니다. 네트워크를 확인해 주세요.');
+      } finally {
+        const curBtn = document.getElementById('btnLoadGitHubBible');
+        if (curBtn) {
+          curBtn.disabled = false;
+          curBtn.textContent = '개역한글판 성경 불러오기 (GitHub)';
+        }
+      }
+    }
+
+    // 찬송가 TXT 파일 다중 선택 열기
+    function triggerHymnTxtUpload() {
+      const el = document.getElementById('hymnTxtFileInput');
+      if (el) { el.value = ''; el.click(); }
+    }
+
+    // UTF-8 / EUC-KR 자동 판별 텍스트 디코딩
+    function decodeTxtBuffer(buffer) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer).replace(/^\uFEFF/, '');
+      } catch {
+        try {
+          return new TextDecoder('euc-kr').decode(buffer);
+        } catch {
+          return new TextDecoder('utf-8').decode(buffer).replace(/^\uFEFF/, '');
+        }
+      }
+    }
+
+    // 선택한 TXT 파일들에서 찬송가 번호를 추출해 일괄 등록
+    async function handleHymnTxtFiles(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let count = 0;
+      for (const file of files) {
+        try {
+          const buf = await file.arrayBuffer();
+          const text = decodeTxtBuffer(buf).trim();
+          if (!text) continue;
+          let numMatch = file.name.match(/(\d{1,3})/);
+          if (!numMatch) {
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            numMatch = firstLine.match(/(\d{1,3})/);
+          }
+          if (!numMatch) continue;
+          const num = parseInt(numMatch[1], 10);
+          if (num >= 1 && num <= 645) {
+            state.customHymnLyrics[num] = text;
+            count++;
+          }
+        } catch {}
+      }
+      if (count > 0) {
+        saveState();
+        render();
+        showToast(`찬송가 ${count}개 장의 가사가 등록되었습니다.`);
+      } else {
+        showToast('등록할 찬송가 번호(1~645)를 파일명에서 찾지 못했습니다.');
+      }
+    }
+
+    function backupData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = '말씀과찬양_백업.json'; a.click(); URL.revokeObjectURL(url);
+      showToast('백업 파일이 저장되었습니다.');
+    }
+    function triggerRestore() { const el = document.getElementById('restoreFileInput'); if (el) { el.value = ''; el.click(); } }
+    function handleRestoreFile(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(String(r.result));
+          state = {
+            ...clone(DEFAULT_STATE),
+            ...p,
+            bible: { ...DEFAULT_STATE.bible, ...(p.bible || {}) },
+            hymn: { ...DEFAULT_STATE.hymn, ...(p.hymn || {}) },
+            search: { ...DEFAULT_STATE.search, ...(p.search || {}) },
+            log: { ...DEFAULT_STATE.log, ...(p.log || {}) },
+            settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) },
+            logs: (Array.isArray(p.logs) && p.logs.length > 0) ? p.logs : clone(DEFAULT_STATE.logs),
+            customBible: p.customBible || {},
+            customHymnLyrics: p.customHymnLyrics || {},
+            customHymnScores: p.customHymnScores || {}
+          };
+          saveState(); render(); showToast('복구되었습니다.');
+        } catch { showToast('유효하지 않은 백업 파일입니다.'); }
+      };
+      r.readAsText(file);
+    }
+
+    // ==================== 모달 ====================
+    function openModal(html) {
+      const ov = document.getElementById('modalOverlay');
+      document.getElementById('modalBox').innerHTML = html;
+      ov.classList.remove('hidden'); ov.classList.add('flex');
+    }
+    function closeModal() {
+      const ov = document.getElementById('modalOverlay');
+      ov.classList.add('hidden'); ov.classList.remove('flex');
+    }
+    document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+
+    function openAddLogModal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="text-base font-bold">새 통독 기록 추가</h3>
+          <input id="newLogName" type="text" placeholder="예: 2독" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">취소</button>
+            <button onclick="confirmAddLog()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">추가</button>
+          </div>
+        </div>
+      `);
+    }
+    function confirmAddLog() {
+      const name = (document.getElementById('newLogName').value || '').trim() || `${state.logs.length + 1}독`;
+      const id = 'log-' + Date.now();
+      state.logs.push({ id, name, createdAt: new Date().toISOString().slice(0, 10), readMap: {} });
+      state.activeLogId = id; state.log.mode = 'books'; saveState(); closeModal(); render(); showToast('새 기록이 추가되었습니다.');
+    }
+
+    function openResetModal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <h3 class="text-base font-bold text-rose-600">데이터 초기화</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-300">모든 기록, 설정, 등록한 본문/가사/악보가 초기화됩니다.</p>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">취소</button>
+            <button onclick="confirmReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">초기화</button>
+          </div>
+        </div>
+      `);
+    }
+    function confirmReset() { localStorage.removeItem(STORAGE_KEY); state = clone(DEFAULT_STATE); closeModal(); render(); showToast('초기화되었습니다.'); }
+
+    function openHymnSearchModal() {
+      openModal(`
+        <div class="p-5 space-y-3">
+          <h3 class="text-base font-bold">찬송가 장수 이동 (1~645)</h3>
+          <input id="hymnJumpInput" type="number" min="1" max="645" value="${state.hymn.num}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none" />
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">닫기</button>
+            <button onclick="jumpHymnFromModal()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">이동</button>
+          </div>
+        </div>
+      `);
+    }
+    function jumpHymnFromModal() {
+      const n = Math.min(645, Math.max(1, Number(document.getElementById('hymnJumpInput').value) || 1));
+      closeModal(); goToHymn(n);
+    }
+
+    function openEditBibleModal(bookId, ch) {
+      const key = `${bookId}-${ch}`;
+      const book = BIBLE_BOOKS.find(b => b.id === bookId);
+      const cur = Array.isArray(state.customBible[key]) ? state.customBible[key].join('\n') : '';
+      openModal(`
+        <div class="p-5 space-y-3">
+          <h3 class="text-base font-bold">${esc(book ? book.name : bookId)} ${ch}장 본문 입력</h3>
+          <p class="text-[11px] text-slate-400">줄바꿈으로 각 절을 구분해 주세요.</p>
+          <textarea id="customBibleInput" rows="8" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${esc(cur)}</textarea>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">취소</button>
+            <button onclick="saveCustomBible('${bookId}', ${ch})" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+      `);
+    }
+    function saveCustomBible(bookId, ch) {
+      const key = `${bookId}-${ch}`;
+      const lines = (document.getElementById('customBibleInput').value || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length) state.customBible[key] = lines; else delete state.customBible[key];
+      saveState(); closeModal(); render(); showToast('본문이 저장되었습니다.');
+    }
+
+    function openEditHymnLyricsModal(num) {
+      const cur = state.customHymnLyrics[num] || '';
+      openModal(`
+        <div class="p-5 space-y-3">
+          <h3 class="text-base font-bold">새찬송가 ${num}장 가사 입력</h3>
+          <textarea id="customLyricsInput" rows="8" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none">${esc(cur)}</textarea>
+          <div class="flex gap-2">
+            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">취소</button>
+            <button onclick="saveCustomHymnLyrics(${num})" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">저장</button>
+          </div>
+        </div>
+      `);
+    }
+    function saveCustomHymnLyrics(num) {
+      const val = (document.getElementById('customLyricsInput').value || '').trim();
+      if (val) state.customHymnLyrics[num] = val; else delete state.customHymnLyrics[num];
+      saveState(); closeModal(); render(); showToast('가사가 저장되었습니다.');
+    }
+
+    function openBibleTemplateModal() {
+      const txt = JSON.stringify({ "gen-1": ["1절 내용", "2절 내용"] }, null, 2);
+      const bookIdsHtml = BIBLE_BOOKS.map(b =>
+        `<button type="button" onclick="copyText('${b.id}', '${esc(b.name)} ID(${b.id})가 복사되었습니다.')" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-indigo-500/15 border border-slate-200/70 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 active:scale-95 text-left truncate">
+          <span class="font-bold text-brand-600 dark:text-indigo-400 mr-1">${b.id}</span>${esc(b.name)}
+        </button>`
+      ).join('');
+
+      openModal(`
+        <div class="p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar">
+          <h3 class="text-base font-bold">성경 내장 양식 / 일괄 적용 (JSON)</h3>
+          <p class="text-[11px] text-slate-400">아래 양식대로 여러 장을 붙여넣은 뒤 <b>일괄 적용</b>을 누르세요.</p>
+          <textarea id="tplBox" rows="7" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none">${esc(txt)}</textarea>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="copyTpl()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">복사</button>
+            <button onclick="applyBibleTemplate()" class="py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold active:scale-95">일괄 적용</button>
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">닫기</button>
+          </div>
+          <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">성경 66권 책 ID 목록</span>
+              <span class="text-[10px] text-slate-400">클릭 시 ID 복사</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto pr-1">
+              ${bookIdsHtml}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || '복사되었습니다.');
+      } catch {
+        showToast('복사에 실패했습니다.');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+    function applyBibleTemplate() {
+      const el = document.getElementById('tplBox'); if (!el) return;
+      try {
+        const data = JSON.parse(el.value);
+        let count = 0;
+
+        const findBookId = (rawName) => {
+          const s = String(rawName || '').trim().toLowerCase();
+          if (!s) return null;
+          const byId = BIBLE_BOOKS.find(b => b.id.toLowerCase() === s);
+          if (byId) return byId.id;
+          const byName = BIBLE_BOOKS.find(b => b.name === String(rawName || '').trim());
+          return byName ? byName.id : s;
+        };
+
+        if (Array.isArray(data)) {
+          // 배열형 JSON: [{ book/bookId, chapter, verses }]
+          data.forEach(item => {
+            if (!item || typeof item !== 'object') return;
+            const bookId = findBookId(item.bookId || item.book || item.abbrev || item.name);
+            const ch = item.chapter || item.ch;
+            const verses = item.verses || item.text || item.content;
+            if (bookId && ch && Array.isArray(verses)) {
+              state.customBible[`${bookId}-${ch}`] = verses.map(v => typeof v === 'object' && v !== null ? String(v.text || v.verse || '') : String(v)).filter(Boolean);
+              count++;
+            } else if (bookId && ch && typeof verses === 'string') {
+              state.customBible[`${bookId}-${ch}`] = verses.split('\n').map(s => s.trim()).filter(Boolean);
+              count++;
+            }
+          });
+        } else if (data && typeof data === 'object') {
+          Object.entries(data).forEach(([key, val]) => {
+            if (Array.isArray(val)) {
+              // 기본 형식: { "gen-1": ["1절", "2절"] }
+              state.customBible[key] = val.map(v => typeof v === 'object' && v !== null ? String(v.text || v.verse || '') : String(v));
+              count++;
+            } else if (val && typeof val === 'object') {
+              // 중첩 객체형: { "gen": { "1": ["1절", "2절"] } }
+              const bookId = findBookId(key);
+              Object.entries(val).forEach(([chKey, chVal]) => {
+                if (Array.isArray(chVal)) {
+                  state.customBible[`${bookId}-${chKey}`] = chVal.map(v => typeof v === 'object' && v !== null ? String(v.text || v.verse || '') : String(v));
+                  count++;
+                }
+              });
+            }
+          });
+        } else {
+          throw new Error('invalid');
+        }
+
+        if (!count) return showToast('적용할 성경 장 데이터가 없습니다.');
+        saveState(); closeModal(); render(); showToast(`성경 ${count}개 장이 자동 변환되어 적용되었습니다.`);
+      } catch {
+        showToast('JSON 형식을 확인해 주세요.');
+      }
+    }
+    function openHymnTemplateModal() {
+      const txt = JSON.stringify({ lyrics: { "1": "1절 가사\n\n2절 가사" }, scores: { "1": "" } }, null, 2);
+      openModal(`
+        <div class="p-5 space-y-3">
+          <h3 class="text-base font-bold">찬송가 내장 양식 / 일괄 적용 (JSON)</h3>
+          <p class="text-[11px] text-slate-400">아래 양식대로 여러 장을 붙여넣은 뒤 <b>일괄 적용</b>을 누르세요.</p>
+          <textarea id="tplBox" rows="8" class="w-full p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-mono outline-none">${esc(txt)}</textarea>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="copyTpl()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">복사</button>
+            <button onclick="applyHymnTemplate()" class="py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold active:scale-95">일괄 적용</button>
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold active:scale-95">닫기</button>
+          </div>
+        </div>
+      `);
+    }
+    function applyHymnTemplate() {
+      const el = document.getElementById('tplBox'); if (!el) return;
+      try {
+        const data = JSON.parse(el.value);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid');
+        let count = 0;
+        if (data.lyrics && typeof data.lyrics === 'object') {
+          Object.entries(data.lyrics).forEach(([num, text]) => {
+            if (text !== undefined && text !== null && String(text).trim()) {
+              state.customHymnLyrics[num] = String(text);
+              count++;
+            }
+          });
+        }
+        if (data.scores && typeof data.scores === 'object') {
+          Object.entries(data.scores).forEach(([num, url]) => {
+            if (url && String(url).trim()) {
+              state.customHymnScores[num] = String(url);
+            }
+          });
+        }
+        if (!count) return showToast('적용할 찬송가 가사 데이터가 없습니다.');
+        saveState(); closeModal(); render(); showToast(`찬송가 ${count}개 장이 적용되었습니다.`);
+      } catch {
+        showToast('JSON 형식을 확인해 주세요.');
+      }
+    }
+    function copyTpl() {
+      const el = document.getElementById('tplBox'); if (!el) return;
+      el.select();
+      try { document.execCommand('copy'); showToast('양식이 복사되었습니다.'); } catch { showToast('복사에 실패했습니다.'); }
+    }
+
+    // ==================== 초기화 ====================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => { state.activeTab = btn.dataset.tab; saveState(); render(); });
+    });
+    render();
+  </script>
+</body>
+</html>
