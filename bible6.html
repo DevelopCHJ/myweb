@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>말씀과 찬양 · 개역한글판 &amp; 새찬송가</title>
+
+  <!-- Tailwind CSS CDN (darkMode: 'class') -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts & D2Coding -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/joungkyun/font-d2coding/d2coding.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --reader-font: 'Noto Sans KR', sans-serif;
+      --reader-size: 17px;
+      --reader-line-height: 1.75;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .reader-text {
+      font-family: var(--reader-font);
+      font-size: var(--reader-size);
+      line-height: var(--reader-line-height);
+      word-break: keep-all;
+    }
+
+    /* 모든 터치 버튼 최소 높이 44px */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    /* 스와이프 전환 애니메이션 */
+    @keyframes slideInRight {
+      from { transform: translateX(28px); opacity: 0.25; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { transform: translateX(-28px); opacity: 0.25; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .anim-slide-next { animation: slideInRight 0.22s ease-out; }
+    .anim-slide-prev { animation: slideInLeft 0.22s ease-out; }
+
+    /* 상/하단 바 부드러운 숨김/표시 */
+    .chrome-top {
+      padding-top: var(--safe-top);
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    .chrome-top.hidden-bar {
+      transform: translateY(-115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .chrome-bottom {
+      padding-bottom: var(--safe-bottom);
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    .chrome-bottom.hidden-bar {
+      transform: translateY(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .floating-bar {
+      bottom: calc(64px + var(--safe-bottom));
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    .floating-bar.hidden-bar {
+      transform: translateY(160%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 토스트 애니메이션 */
+    @keyframes toastIn {
+      from { transform: translate(-50%, 14px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    .toast-anim { animation: toastIn 0.2s ease-out; }
+
+    /* diff 비교 색상 */
+    .diff-ok { color: #059669; }
+    .dark .diff-ok { color: #34d399; }
+    .diff-bad {
+      color: #dc2626;
+      background-color: rgba(239, 68, 68, 0.14);
+      text-decoration: line-through;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .dark .diff-bad { color: #f87171; background-color: rgba(248, 113, 113, 0.22); }
+    .diff-miss {
+      color: #2563eb;
+      background-color: rgba(59, 130, 246, 0.14);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .dark .diff-miss { color: #93c5fd; background-color: rgba(147, 197, 253, 0.22); }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <!-- 모바일 퍼스트 중앙 정렬 앱 컨테이너 -->
+  <div id="app" class="relative mx-auto flex h-[100dvh] max-w-[480px] flex-col overflow-hidden bg-white shadow-2xl dark:bg-slate-900">
+
+    <!-- 상단 고정 헤더 -->
+    <header id="topHeader" class="chrome-top fixed left-1/2 top-0 z-30 w-full max-w-[480px] -translate-x-1/2 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+      <div id="headerContent" class="flex min-h-[54px] items-center justify-between gap-2 px-3 py-1.5"></div>
+    </header>
+
+    <!-- 메인 스크롤 컨텐츠 영역 -->
+    <main id="mainContent" class="flex-1 overflow-y-auto overflow-x-hidden pb-[calc(80px+env(safe-area-inset-bottom,0px))] pt-[56px]"></main>
+
+    <!-- 본문 몰입 모드 전용 우측 하단 작은 메뉴 토글 버튼 -->
+    <button id="menuToggleFab" type="button" aria-label="메뉴 표시" class="fixed bottom-[calc(18px+env(safe-area-inset-bottom,0px))] right-[max(14px,calc(50%-226px))] z-40 hidden h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-lg backdrop-blur active:scale-95 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <!-- 본문 읽기 화면 전용 하단 플로팅 바 -->
+    <div id="readerFloatingBar" class="floating-bar hidden-bar fixed left-1/2 z-30 flex w-[calc(100%-24px)] max-w-[456px] -translate-x-1/2 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-2 py-1.5 shadow-lg backdrop-blur dark:border-slate-700 dark:bg-slate-800/95">
+      <button id="floatPrevBtn" type="button" class="touch-target flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 text-sm font-semibold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-100">
+        <span>‹</span><span id="floatPrevLabel">이전</span>
+      </button>
+      <button id="floatCenterBtn" type="button" class="touch-target flex flex-1 items-center justify-center rounded-xl bg-brand-600 px-3 text-sm font-semibold text-white active:scale-95">
+        <span id="floatCenterLabel">말씀 선택</span>
+      </button>
+      <button id="floatNextBtn" type="button" class="touch-target flex flex-1 items-center justify-center gap-1 rounded-xl bg-slate-100 px-3 text-sm font-semibold text-slate-700 active:scale-95 dark:bg-slate-700 dark:text-slate-100">
+        <span id="floatNextLabel">다음</span><span>›</span>
+      </button>
+    </div>
+
+    <!-- 하단 고정 6탭 네비게이션 -->
+    <nav id="bottomNav" class="chrome-bottom fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+      <div class="grid grid-cols-6">
+        <button data-tab="bible" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>성경</span>
+        </button>
+        <button data-tab="hymn" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+          <span>찬송</span>
+        </button>
+        <button data-tab="search" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"/></svg>
+          <span>검색</span>
+        </button>
+        <button data-tab="record" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>기록</span>
+        </button>
+        <button data-tab="quiz" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span>시험</span>
+        </button>
+        <button data-tab="settings" type="button" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-medium">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>설정</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 토스트 메시지 영역 -->
+    <div id="toastContainer" class="pointer-events-none fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] left-1/2 z-50 w-[calc(100%-32px)] max-w-[440px] -translate-x-1/2"></div>
+
+    <!-- 커스텀 모달 컨테이너 -->
+    <div id="modalRoot" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]">
+      <div id="modalBox" class="w-full max-w-[420px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. 성경 66권 메타데이터 (총 1,189장: 구약 39권 929장 + 신약 27권 260장)
+     *************************************************************************/
+    const BIBLE_BOOKS = [
+      { id: 'gen', name: '창세기', short: '창', testament: 'OT', chapters: 50 },
+      { id: 'exo', name: '출애굽기', short: '출', testament: 'OT', chapters: 40 },
+      { id: 'lev', name: '레위기', short: '레', testament: 'OT', chapters: 27 },
+      { id: 'num', name: '민수기', short: '민', testament: 'OT', chapters: 36 },
+      { id: 'deu', name: '신명기', short: '신', testament: 'OT', chapters: 34 },
+      { id: 'jos', name: '여호수아', short: '수', testament: 'OT', chapters: 24 },
+      { id: 'jdg', name: '사사기', short: '삿', testament: 'OT', chapters: 21 },
+      { id: 'rut', name: '룻기', short: '룻', testament: 'OT', chapters: 4 },
+      { id: '1sa', name: '사무엘상', short: '삼상', testament: 'OT', chapters: 31 },
+      { id: '2sa', name: '사무엘하', short: '삼하', testament: 'OT', chapters: 24 },
+      { id: '1ki', name: '열왕기상', short: '왕상', testament: 'OT', chapters: 22 },
+      { id: '2ki', name: '열왕기하', short: '왕하', testament: 'OT', chapters: 25 },
+      { id: '1ch', name: '역대상', short: '대상', testament: 'OT', chapters: 29 },
+      { id: '2ch', name: '역대하', short: '대하', testament: 'OT', chapters: 36 },
+      { id: 'ezr', name: '에스라', short: '스', testament: 'OT', chapters: 10 },
+      { id: 'neh', name: '느헤미야', short: '느', testament: 'OT', chapters: 13 },
+      { id: 'est', name: '에스더', short: '에', testament: 'OT', chapters: 10 },
+      { id: 'job', name: '욥기', short: '욥', testament: 'OT', chapters: 42 },
+      { id: 'psa', name: '시편', short: '시', testament: 'OT', chapters: 150 },
+      { id: 'pro', name: '잠언', short: '잠', testament: 'OT', chapters: 31 },
+      { id: 'ecc', name: '전도서', short: '전', testament: 'OT', chapters: 12 },
+      { id: 'sng', name: '아가', short: '아', testament: 'OT', chapters: 8 },
+      { id: 'isa', name: '이사야', short: '사', testament: 'OT', chapters: 66 },
+      { id: 'jer', name: '예레미야', short: '렘', testament: 'OT', chapters: 52 },
+      { id: 'lam', name: '예레미야애가', short: '애', testament: 'OT', chapters: 5 },
+      { id: 'ezk', name: '에스겔', short: '겔', testament: 'OT', chapters: 48 },
+      { id: 'dan', name: '다니엘', short: '단', testament: 'OT', chapters: 12 },
+      { id: 'hos', name: '호세아', short: '호', testament: 'OT', chapters: 14 },
+      { id: 'jol', name: '요엘', short: '욜', testament: 'OT', chapters: 3 },
+      { id: 'amo', name: '아모스', short: '암', testament: 'OT', chapters: 9 },
+      { id: 'oba', name: '오바댜', short: '옵', testament: 'OT', chapters: 1 },
+      { id: 'jon', name: '요나', short: '욘', testament: 'OT', chapters: 4 },
+      { id: 'mic', name: '미가', short: '미', testament: 'OT', chapters: 7 },
+      { id: 'nam', name: '나훔', short: '나', testament: 'OT', chapters: 3 },
+      { id: 'hab', name: '하박국', short: '합', testament: 'OT', chapters: 3 },
+      { id: 'zep', name: '스바냐', short: '습', testament: 'OT', chapters: 3 },
+      { id: 'hag', name: '학개', short: '학', testament: 'OT', chapters: 2 },
+      { id: 'zec', name: '스가랴', short: '슥', testament: 'OT', chapters: 14 },
+      { id: 'mal', name: '말라기', short: '말', testament: 'OT', chapters: 4 },
+      { id: 'mat', name: '마태복음', short: '마', testament: 'NT', chapters: 28 },
+      { id: 'mrk', name: '마가복음', short: '막', testament: 'NT', chapters: 16 },
+      { id: 'luk', name: '누가복음', short: '눅', testament: 'NT', chapters: 24 },
+      { id: 'jhn', name: '요한복음', short: '요', testament: 'NT', chapters: 21 },
+      { id: 'act', name: '사도행전', short: '행', testament: 'NT', chapters: 28 },
+      { id: 'rom', name: '로마서', short: '롬', testament: 'NT', chapters: 16 },
+      { id: '1co', name: '고린도전서', short: '고전', testament: 'NT', chapters: 16 },
+      { id: '2co', name: '고린도후서', short: '고후', testament: 'NT', chapters: 13 },
+      { id: 'gal', name: '갈라디아서', short: '갈', testament: 'NT', chapters: 6 },
+      { id: 'eph', name: '에베소서', short: '엡', testament: 'NT', chapters: 6 },
+      { id: 'php', name: '빌립보서', short: '빌', testament: 'NT', chapters: 4 },
+      { id: 'col', name: '골로새서', short: '골', testament: 'NT', chapters: 4 },
+      { id: '1th', name: '데살로니가전서', short: '살전', testament: 'NT', chapters: 5 },
+      { id: '2th', name: '데살로니가후서', short: '살후', testament: 'NT', chapters: 3 },
+      { id: '1ti', name: '디모데전서', short: '딤전', testament: 'NT', chapters: 6 },
+      { id: '2ti', name: '디모데후서', short: '딤후', testament: 'NT', chapters: 4 },
+      { id: 'tit', name: '디도서', short: '딛', testament: 'NT', chapters: 3 },
+      { id: 'phm', name: '빌레몬서', short: '몬', testament: 'NT', chapters: 1 },
+      { id: 'heb', name: '히브리서', short: '히', testament: 'NT', chapters: 13 },
+      { id: 'jas', name: '야고보서', short: '약', testament: 'NT', chapters: 5 },
+      { id: '1pe', name: '베드로전서', short: '벧전', testament: 'NT', chapters: 5 },
+      { id: '2pe', name: '베드로후서', short: '벧후', testament: 'NT', chapters: 3 },
+      { id: '1jn', name: '요한1서', short: '요일', testament: 'NT', chapters: 5 },
+      { id: '2jn', name: '요한2서', short: '요이', testament: 'NT', chapters: 1 },
+      { id: '3jn', name: '요한3서', short: '요삼', testament: 'NT', chapters: 1 },
+      { id: 'jud', name: '유다서', short: '유', testament: 'NT', chapters: 1 },
+      { id: 'rev', name: '요한계시록', short: '계', testament: 'NT', chapters: 22 }
+    ];
+    const TOTAL_BIBLE_CHAPTERS = BIBLE_BOOKS.reduce((sum, b) => sum + b.chapters, 0); // 1189
+    const BOOK_MAP = Object.fromEntries(BIBLE_BOOKS.map((b, i) => [b.id, { ...b, index: i }]));
+
+    /*************************************************************************
+     * 2. 기본 내장 샘플 데이터 (즉시 테스트 가능)
+     *************************************************************************/
+    const SAMPLE_BIBLE_DATA = {
+      gen: {
+        1: [
+          '태초에 하나님이 천지를 창조하시니라',
+          '땅이 혼돈하고 공허하며 흑암이 깊음 위에 있고 하나님의 신은 수면에 운행하시니라',
+          '하나님이 가라사대 빛이 있으라 하시매 빛이 있었고',
+          '그 빛이 하나님의 보시기에 좋았더라 하나님이 빛과 어두움을 나누사',
+          '빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라 저녁이 되며 아침이 되니 이는 첫째 날이니라'
+        ]
+      },
+      psa: {
+        23: [
+          '여호와는 나의 목자시니 내가 부족함이 없으리로다',
+          '그가 나를 푸른 초장에 누이시며 쉴만한 물 가으로 인도하시는도다',
+          '내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다',
+          '내가 사망의 음침한 골짜기로 다닐찌라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다',
+          '주께서 내 원수의 목전에서 내게 상을 베푸시고 기름으로 내 머리에 바르셨으니 내 잔이 넘치나이다',
+          '나의 평생에 선하심과 인자하심이 정녕 나를 따르리니 내가 여호와의 집에 영원히 거하리로다'
+        ]
+      },
+      jhn: {
+        3: {
+          16: '하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라',
+          17: '하나님이 그 아들을 세상에 보내신 것은 세상을 심판하려 하심이 아니요 저로 말미암아 세상이 구원을 받게 하려 하심이라'
+        }
+      },
+      '1co': {
+        4: {
+          6: '형제들아 내가 너희를 위하여 이 일에 나와 아볼로를 가지고 본을 보였으니 이는 너희로 하여금 기록한 말씀 밖에 넘어가지 말라 한 것을 우리에게서 배워 서로 대적하여 교만한 마음을 먹지 말게 하려 함이라',
+          7: '누가 너를 구별하였느뇨 네게 있는 것 중에 받지 아니한 것이 무엇이뇨 네가 받았은즉 어찌하여 받지 아니한 것 같이 자랑하느뇨',
+          8: '너희가 이미 배부르며 이미 부요하며 우리 없이 왕 노릇 하였도다 우리가 너희와 함께 왕 노릇 하기 위하여 참으로 너희의 왕 노릇 하기를 원하노라'
+        }
+      }
+    };
+
+    const SAMPLE_HYMNS = {
+      1: {
+        title: '만복의 근원 하나님',
+        lyrics: '만복의 근원 하나님\n온 백성 찬송 드리고\n저 천사여 찬송하세\n찬송 성부 성자 성령\n아멘'
+      },
+      2: {
+        title: '찬양 성부 성자 성령',
+        lyrics: '찬양 성부 성자 성령\n성 삼위일체께\n영원 무궁하기까지\n영광을 돌리세 영광을 돌리세\n아멘'
+      },
+      88: {
+        title: '내 진정 사모하는',
+        lyrics: '1. 내 진정 사모하는 친구가 되시는 구주 예수님은 아름다워라\n산 밑의 백합화요 빛나는 새벽별 주님 형언할 길 아주 없도다\n\n[후렴]\n내 맘이 아플 적에 큰 위로 되시며\n나 외로울 때 좋은 친구라\n주는 저 산 밑의 백합 빛나는 새벽별\n이 땅 위에 비길 것이 없도다'
+      }
+    };
+
+    const DEFAULT_WEEKLY_VERSES = [
+      {
+        id: 'w-2026-1',
+        year: 2026,
+        week: 1,
+        bookId: '1co',
+        bookName: '고린도전서',
+        startChapter: 4,
+        startVerse: 6,
+        endChapter: 4,
+        endVerse: 8,
+        ref: '고린도전서 4:6-8',
+        text: '형제들아 내가 너희를 위하여 이 일에 나와 아볼로를 가지고 본을 보였으니 이는 너희로 하여금 기록한 말씀 밖에 넘어가지 말라 한 것을 우리에게서 배워 서로 대적하여 교만한 마음을 먹지 말게 하려 함이라 누가 너를 구별하였느뇨 네게 있는 것 중에 받지 아니한 것이 무엇이뇨 네가 받았은즉 어찌하여 받지 아니한 것 같이 자랑하느뇨 너희가 이미 배부르며 이미 부요하며 우리 없이 왕 노릇 하였도다 우리가 너희와 함께 왕 노릇 하기 위하여 참으로 너희의 왕 노릇 하기를 원하노라'
+      },
+      {
+        id: 'w-2026-2',
+        year: 2026,
+        week: 2,
+        bookId: 'jhn',
+        bookName: '요한복음',
+        startChapter: 3,
+        startVerse: 16,
+        endChapter: 3,
+        endVerse: 16,
+        ref: '요한복음 3:16',
+        text: '하나님이 세상을 이처럼 사랑하사 독생자를 주셨으니 이는 저를 믿는 자마다 멸망치 않고 영생을 얻게 하려 하심이니라'
+      }
+    ];
+
+    /*************************************************************************
+     * 3. 상태 관리 및 localStorage 영구 저장 (QuotaExceededError 감지)
+     *************************************************************************/
+    const STORAGE_KEY = 'word_and_praise_v2';
+
+    function createInitialState() {
+      return {
+        settings: {
+          theme: 'system', // 'system' | 'light' | 'dark'
+          font: 'sans',    // 'sans' | 'serif' | 'd2coding'
+          fontSize: 17,
+          lineHeight: 1.75
+        },
+        bibleData: JSON.parse(JSON.stringify(SAMPLE_BIBLE_DATA)),
+        hymns: JSON.parse(JSON.stringify(SAMPLE_HYMNS)),
+        records: [
+          {
+            id: 'rec-1',
+            name: '2026년 1독',
+            createdAt: '2026-01-01',
+            checked: {}
+          }
+        ],
+        activeRecordId: 'rec-1',
+        weeklyVerses: JSON.parse(JSON.stringify(DEFAULT_WEEKLY_VERSES)),
+        lastRead: {
+          bookId: 'gen',
+          chapter: 1,
+          hymnNum: 1
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          settings: { ...base.settings, ...(parsed.settings || {}) },
+          lastRead: { ...base.lastRead, ...(parsed.lastRead || {}) },
+          bibleData: parsed.bibleData && typeof parsed.bibleData === 'object' ? parsed.bibleData : base.bibleData,
+          hymns: parsed.hymns && typeof parsed.hymns === 'object' ? parsed.hymns : base.hymns,
+          records: Array.isArray(parsed.records) && parsed.records.length > 0 ? parsed.records : base.records,
+          weeklyVerses: Array.isArray(parsed.weeklyVerses) ? parsed.weeklyVerses : base.weeklyVerses
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+          showToast('저장 공간이 부족합니다. 설정에서 백업 후 데이터를 정리해 주세요.', 'error', 4200);
+        } else {
+          showToast('데이터 저장 중 오류가 발생했습니다.', 'error');
+        }
+        return false;
+      }
+    }
+
+    const ui = {
+      activeTab: 'bible',      // 'bible' | 'hymn' | 'search' | 'record' | 'quiz' | 'settings'
+      bibleMode: 'select',     // 'select' | 'chapters' | 'read'
+      bibleTestament: 'OT',
+      hymnMode: 'read',        // 'list' | 'read'
+      chromeVisible: true,
+      recordTestament: 'OT',
+      searchQuery: '',
+      searchFilter: 'all',     // 'all' | 'bible' | 'hymn'
+      quizYear: 2026,
+      quizTab: 'blank',        // 'blank' | 'typing'
+      blankCurrent: null,
+      typingState: null,
+      swipeAnim: ''
+    };
+
+    /*************************************************************************
+     * 4. 공통 유틸리티 함수
+     *************************************************************************/
+    let toastTimer = null;
+    function showToast(msg, type = 'info', duration = 2600) {
+      const container = document.getElementById('toastContainer');
+      const colorClass =
+        type === 'error'
+          ? 'bg-red-600 text-white'
+          : type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900';
+      container.innerHTML = `<div class="toast-anim rounded-xl px-4 py-3 text-center text-sm font-medium shadow-xl ${colorClass}">${escapeHtml(msg)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { container.innerHTML = ''; }, duration);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modalRoot');
+      const box = document.getElementById('modalBox');
+      box.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modalRoot');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    document.getElementById('modalRoot').addEventListener('click', (e) => {
+      if (e.target.id === 'modalRoot') closeModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function normalizeWord(w) {
+      return String(w || '').replace(/[^\p{L}\p{N}]/gu, '').trim().toLowerCase();
+    }
+
+    function applyThemeAndTypography() {
+      const root = document.documentElement;
+      const { theme, font, fontSize, lineHeight } = state.settings;
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+      root.classList.toggle('dark', isDark);
+
+      const fontMap = {
+        sans: "'Noto Sans KR', sans-serif",
+        serif: "'Noto Serif KR', 'Gungsuh', serif",
+        d2coding: "'D2Coding', monospace"
+      };
+      root.style.setProperty('--reader-font', fontMap[font] || fontMap.sans);
+      root.style.setProperty('--reader-size', `${fontSize}px`);
+      root.style.setProperty('--reader-line-height', String(lineHeight));
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (state.settings.theme === 'system') applyThemeAndTypography();
+      });
+    }
+
+    function getActiveRecord() {
+      let rec = state.records.find(r => r.id === state.activeRecordId);
+      if (!rec) {
+        rec = state.records[0];
+        state.activeRecordId = rec.id;
+      }
+      if (!rec.checked) rec.checked = {};
+      return rec;
+    }
+
+    function countCheckedChapters(record) {
+      return Object.values(record.checked || {}).filter(Boolean).length;
+    }
+
+    function getVersesOfChapter(bookId, chapter) {
+      const book = state.bibleData[bookId];
+      if (!book) return [];
+      const chap = book[chapter];
+      if (!chap) return [];
+      if (Array.isArray(chap)) {
+        return chap.map((text, idx) => ({ verse: idx + 1, text }));
+      }
+      return Object.keys(chap)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .map(v => ({ verse: v, text: chap[v] }));
+    }
+
+    function formatVerseRangeRef(bookName, startCh, startV, endCh, endV) {
+      if (startCh === endCh) {
+        if (startV === endV) return `${bookName} ${startCh}:${startV}`;
+        return `${bookName} ${startCh}:${startV}-${endV}`;
+      }
+      return `${bookName} ${startCh}:${startV}-${endCh}:${endV}`;
+    }
+
+    function collectVerseRangeText(bookId, startCh, startV, endCh, endV) {
+      const book = BOOK_MAP[bookId];
+      if (!book) return '';
+      const sc = Math.max(1, Math.min(Number(startCh) || 1, book.chapters));
+      const ec = Math.max(sc, Math.min(Number(endCh) || sc, book.chapters));
+      const sv = Math.max(1, Number(startV) || 1);
+      const ev = Math.max(1, Number(endV) || 1);
+
+      const texts = [];
+      for (let c = sc; c <= ec; c++) {
+        const verses = getVersesOfChapter(bookId, c);
+        if (!verses.length) continue;
+        for (const item of verses) {
+          if (c === sc && item.verse < sv) continue;
+          if (c === ec && item.verse > (ec === sc ? Math.max(sv, ev) : ev)) continue;
+          texts.push(String(item.text || '').trim());
+        }
+      }
+      return texts.filter(Boolean).join(' ');
+    }
+
+    function buildWordDiffHtml(expected, actual) {
+      const expWords = String(expected || '').trim().split(/\s+/).filter(Boolean);
+      const actWords = String(actual || '').trim().split(/\s+/).filter(Boolean);
+      const maxLen = Math.max(expWords.length, actWords.length);
+      let correctCount = 0;
+      const parts = [];
+
+      for (let i = 0; i < maxLen; i++) {
+        const ew = expWords[i] || '';
+        const aw = actWords[i] || '';
+        if (ew && aw && normalizeWord(ew) === normalizeWord(aw)) {
+          correctCount++;
+          parts.push(`<span class="diff-ok">${escapeHtml(ew)}</span>`);
+        } else {
+          if (aw) parts.push(`<span class="diff-bad">${escapeHtml(aw)}</span>`);
+          if (ew) parts.push(`<span class="diff-miss">${escapeHtml(ew)}</span>`);
+        }
+      }
+      const isExact = expWords.length > 0 && correctCount === expWords.length && actWords.length === expWords.length;
+      return { html: parts.join(' '), isExact, correctCount, total: expWords.length };
+    }
+
+    /*************************************************************************
+     * 5. 본문 몰입 모드 (상/하단 메뉴 자동 숨김 및 수동 토글)
+     *************************************************************************/
+    function isReaderMode() {
+      return (ui.activeTab === 'bible' && ui.bibleMode === 'read') ||
+             (ui.activeTab === 'hymn' && ui.hymnMode === 'read');
+    }
+
+    function updateChromeVisibility() {
+      const top = document.getElementById('topHeader');
+      const bottom = document.getElementById('bottomNav');
+      const floating = document.getElementById('readerFloatingBar');
+      const fab = document.getElementById('menuToggleFab');
+      const main = document.getElementById('mainContent');
+
+      const reading = isReaderMode();
+      const show = reading ? ui.chromeVisible : true;
+
+      top.classList.toggle('hidden-bar', !show);
+      bottom.classList.toggle('hidden-bar', !show);
+      floating.classList.toggle('hidden-bar', !(reading && show));
+
+      // 본문 몰입 모드에서 메뉴가 숨겨져 있을 때 우측 하단 작은 토글 버튼 표시
+      if (reading && !show) {
+        fab.classList.remove('hidden');
+        fab.classList.add('flex');
+      } else {
+        fab.classList.add('hidden');
+        fab.classList.remove('flex');
+      }
+
+      if (reading) {
+        main.classList.remove('pt-[56px]', 'pb-[calc(80px+env(safe-area-inset-bottom,0px))]');
+        main.classList.add('pt-4', 'pb-16');
+      } else {
+        main.classList.add('pt-[56px]', 'pb-[calc(80px+env(safe-area-inset-bottom,0px))]');
+        main.classList.remove('pt-4', 'pb-16');
+      }
+    }
+
+    document.getElementById('menuToggleFab').addEventListener('click', () => {
+      ui.chromeVisible = true;
+      updateChromeVisibility();
+    });
+
+    function updateBottomNavActive() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === ui.activeTab;
+        btn.classList.toggle('text-brand-600', active);
+        btn.classList.toggle('dark:text-brand-200', active);
+        btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('dark:text-slate-400', !active);
+      });
+    }
+
+    /*************************************************************************
+     * 6. 상단 헤더 렌더링
+     *************************************************************************/
+    function renderHeader() {
+      const h = document.getElementById('headerContent');
+
+      if (ui.activeTab === 'bible') {
+        if (ui.bibleMode === 'read') {
+          const book = BOOK_MAP[state.lastRead.bookId] || BIBLE_BOOKS[0];
+          const ch = state.lastRead.chapter || 1;
+          const rec = getActiveRecord();
+          const key = `${book.id}:${ch}`;
+          const isRead = !!rec.checked[key];
+
+          h.innerHTML = `
+            <button id="hdrBackBooks" type="button" class="touch-target shrink-0 rounded-xl bg-slate-100 px-2.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">목록</button>
+            <div class="flex min-w-0 flex-1 items-center gap-1">
+              <select id="hdrBookSelect" class="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800">
+                ${BIBLE_BOOKS.map(b => `<option value="${b.id}" ${b.id === book.id ? 'selected' : ''}>${b.name}</option>`).join('')}
+              </select>
+              <select id="hdrChSelect" class="h-10 w-[64px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-1.5 text-center text-xs font-bold dark:border-slate-700 dark:bg-slate-800">
+                ${Array.from({ length: book.chapters }, (_, i) => `<option value="${i + 1}" ${i + 1 === ch ? 'selected' : ''}>${i + 1}장</option>`).join('')}
+              </select>
+            </div>
+            <button id="hdrReadToggle" type="button" class="touch-target shrink-0 rounded-xl px-2.5 text-xs font-bold ${isRead ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${isRead ? '✓ 읽음' : '읽음'}</button>
+            <button id="hdrAddWeekly" type="button" class="touch-target shrink-0 rounded-xl bg-brand-600 px-2.5 text-xs font-bold text-white">등록</button>
+          `;
+
+          document.getElementById('hdrBackBooks').onclick = () => {
+            ui.bibleMode = 'select';
+            ui.chromeVisible = true;
+            render();
+          };
+          document.getElementById('hdrBookSelect').onchange = (e) => {
+            state.lastRead.bookId = e.target.value;
+            state.lastRead.chapter = 1;
+            saveState();
+            render();
+          };
+          document.getElementById('hdrChSelect').onchange = (e) => {
+            state.lastRead.chapter = Number(e.target.value);
+            saveState();
+            render();
+          };
+          document.getElementById('hdrReadToggle').onclick = () => {
+            if (rec.checked[key]) {
+              delete rec.checked[key];
+              showToast(`${book.name} ${ch}장 읽음 해제`);
+            } else {
+              rec.checked[key] = true;
+              showToast(`${book.name} ${ch}장 읽음 완료 (${rec.name})`, 'success');
+            }
+            saveState();
+            renderHeader();
+          };
+          document.getElementById('hdrAddWeekly').onclick = () => {
+            openAddWeeklyModal({
+              bookId: book.id,
+              startChapter: ch,
+              startVerse: 1,
+              endChapter: ch,
+              endVerse: 1
+            });
+          };
+          return;
+        }
+        if (ui.bibleMode === 'chapters') {
+          const book = BOOK_MAP[state.lastRead.bookId] || BIBLE_BOOKS[0];
+          h.innerHTML = `
+            <button id="hdrToBooks" type="button" class="touch-target rounded-xl bg-slate-100 px-3 text-xs font-semibold dark:bg-slate-800">‹ 책 선택</button>
+            <div class="text-base font-bold">${book.name}</div>
+            <div class="w-[68px]"></div>
+          `;
+          document.getElementById('hdrToBooks').onclick = () => {
+            ui.bibleMode = 'select';
+            render();
+          };
+          return;
+        }
+        h.innerHTML = `<div class="text-base font-bold">성경 · 개역한글판</div><div class="text-xs text-slate-500 dark:text-slate-400">66권 1,189장</div>`;
+        return;
+      }
+
+      if (ui.activeTab === 'hymn') {
+        const num = state.lastRead.hymnNum || 1;
+        h.innerHTML = `
+          <button id="hdrHymnModeBtn" type="button" class="touch-target shrink-0 rounded-xl bg-slate-100 px-2.5 text-xs font-semibold dark:bg-slate-800">${ui.hymnMode === 'list' ? '본문' : '목록'}</button>
+          <button id="hdrHymnJump" type="button" class="touch-target min-w-0 flex-1 rounded-xl bg-slate-100 px-3 text-sm font-bold dark:bg-slate-800">새찬송가 ${num}장 ▾</button>
+          <a href="https://search.naver.com/search.naver?query=${encodeURIComponent(`새찬송가 ${num}장 악보 가사`)}" target="_blank" rel="noopener noreferrer" class="touch-target flex shrink-0 items-center justify-center rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white">검색 ↗</a>
+        `;
+        document.getElementById('hdrHymnModeBtn').onclick = () => {
+          ui.hymnMode = ui.hymnMode === 'list' ? 'read' : 'list';
+          ui.chromeVisible = true;
+          render();
+        };
+        document.getElementById('hdrHymnJump').onclick = openHymnJumpModal;
+        return;
+      }
+
+      const titles = {
+        search: '통합 검색',
+        record: '통독 기록',
+        quiz: '말씀 시험',
+        settings: '설정 및 데이터'
+      };
+      h.innerHTML = `<div class="text-base font-bold">${titles[ui.activeTab] || '말씀과 찬양'}</div>`;
+    }
+
+    /*************************************************************************
+     * 7. 메인 컨텐츠 라우터
+     *************************************************************************/
+    function render() {
+      applyThemeAndTypography();
+      updateBottomNavActive();
+      renderHeader();
+
+      const main = document.getElementById('mainContent');
+      main.innerHTML = '';
+
+      if (ui.activeTab === 'bible') renderBibleTab(main);
+      else if (ui.activeTab === 'hymn') renderHymnTab(main);
+      else if (ui.activeTab === 'search') renderSearchTab(main);
+      else if (ui.activeTab === 'record') renderRecordTab(main);
+      else if (ui.activeTab === 'quiz') renderQuizTab(main);
+      else if (ui.activeTab === 'settings') renderSettingsTab(main);
+
+      updateChromeVisibility();
+      ui.swipeAnim = '';
+    }
+
+    /* ① 성경 탭 */
+    function renderBibleTab(main) {
+      if (ui.bibleMode === 'select') {
+        const filtered = BIBLE_BOOKS.filter(b => b.testament === ui.bibleTestament);
+        const rec = getActiveRecord();
+
+        main.innerHTML = `
+          <div class="p-3">
+            <div class="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+              <button id="tabOT" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.bibleTestament === 'OT' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">구약 (39권)</button>
+              <button id="tabNT" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.bibleTestament === 'NT' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">신약 (27권)</button>
+            </div>
+            <div id="bibleBookGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        `;
+
+        const grid = document.getElementById('bibleBookGrid');
+        const frag = document.createDocumentFragment();
+        filtered.forEach(b => {
+          let readCount = 0;
+          for (let i = 1; i <= b.chapters; i++) {
+            if (rec.checked && rec.checked[`${b.id}:${i}`]) readCount++;
+          }
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'touch-target flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-center shadow-sm active:scale-95 dark:border-slate-700 dark:bg-slate-800';
+          btn.innerHTML = `
+            <span class="text-sm font-semibold">${b.name}</span>
+            <span class="mt-0.5 text-[11px] text-slate-400">${readCount}/${b.chapters}장</span>
+          `;
+          btn.onclick = () => {
+            state.lastRead.bookId = b.id;
+            ui.bibleMode = 'chapters';
+            saveState();
+            render();
+          };
+          frag.appendChild(btn);
+        });
+        grid.appendChild(frag);
+
+        document.getElementById('tabOT').onclick = () => { ui.bibleTestament = 'OT'; render(); };
+        document.getElementById('tabNT').onclick = () => { ui.bibleTestament = 'NT'; render(); };
+        return;
+      }
+
+      if (ui.bibleMode === 'chapters') {
+        const book = BOOK_MAP[state.lastRead.bookId] || BIBLE_BOOKS[0];
+        const rec = getActiveRecord();
+
+        main.innerHTML = `
+          <div class="p-3">
+            <div id="bibleChapterGrid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        `;
+        const grid = document.getElementById('bibleChapterGrid');
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= book.chapters; i++) {
+          const isRead = !!rec.checked[`${book.id}:${i}`];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `touch-target rounded-xl border text-sm font-bold active:scale-95 ${
+            isRead
+              ? 'border-emerald-500 bg-emerald-500 text-white'
+              : 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+          }`;
+          btn.textContent = String(i);
+          btn.onclick = () => {
+            state.lastRead.chapter = i;
+            ui.bibleMode = 'read';
+            ui.chromeVisible = false; // 몰입 모드 진입
+            saveState();
+            render();
+          };
+          frag.appendChild(btn);
+        }
+        grid.appendChild(frag);
+        return;
+      }
+
+      // 본문 읽기 화면 (DocumentFragment 사용)
+      const book = BOOK_MAP[state.lastRead.bookId] || BIBLE_BOOKS[0];
+      const ch = state.lastRead.chapter || 1;
+      const verses = getVersesOfChapter(book.id, ch);
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `min-h-full px-4 py-3 ${ui.swipeAnim}`;
+
+      if (verses.length === 0) {
+        wrapper.innerHTML = `
+          <div class="mt-10 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-800/50">
+            <p class="mb-1 text-base font-bold">${book.name} ${ch}장 본문이 없습니다</p>
+            <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">설정 탭에서 개역한글판 성경 전체 데이터를 불러오실 수 있습니다.</p>
+            <button id="goSettingsBtn" type="button" class="touch-target rounded-xl bg-brand-600 px-5 text-sm font-semibold text-white">설정 탭으로 이동</button>
+          </div>
+        `;
+        main.appendChild(wrapper);
+        document.getElementById('goSettingsBtn').onclick = () => {
+          ui.activeTab = 'settings';
+          ui.chromeVisible = true;
+          render();
+        };
+      } else {
+        const titleEl = document.createElement('div');
+        titleEl.className = 'mb-3 flex items-baseline justify-between border-b border-slate-100 pb-2 dark:border-slate-800';
+        titleEl.innerHTML = `
+          <h2 class="text-lg font-bold">${book.name} ${ch}장</h2>
+          <span class="text-xs text-slate-400">본문을 탭하면 메뉴 표시/숨김</span>
+        `;
+        wrapper.appendChild(titleEl);
+
+        const frag = document.createDocumentFragment();
+        verses.forEach(item => {
+          const p = document.createElement('p');
+          p.className = 'reader-text mb-3 cursor-pointer rounded-lg px-1 py-0.5 active:bg-slate-100 dark:active:bg-slate-800/70';
+          p.innerHTML = `<sup class="mr-1.5 font-sans text-xs font-bold text-brand-600 dark:text-brand-200">${item.verse}</sup>${escapeHtml(item.text)}`;
+          frag.appendChild(p);
+        });
+        wrapper.appendChild(frag);
+
+        // 본문 탭 시 상/하단 메뉴 토글
+        wrapper.addEventListener('click', () => {
+          ui.chromeVisible = !ui.chromeVisible;
+          updateChromeVisibility();
+        });
+        main.appendChild(wrapper);
+      }
+
+      // 하단 플로팅 바 이벤트 연결
+      document.getElementById('floatPrevLabel').textContent = '이전 장';
+      document.getElementById('floatCenterLabel').textContent = '말씀 선택';
+      document.getElementById('floatNextLabel').textContent = '다음 장';
+      document.getElementById('floatPrevBtn').onclick = () => moveBibleChapter(-1);
+      document.getElementById('floatCenterBtn').onclick = () => {
+        ui.bibleMode = 'select';
+        ui.chromeVisible = true;
+        render();
+      };
+      document.getElementById('floatNextBtn').onclick = () => moveBibleChapter(1);
+    }
+
+    function moveBibleChapter(delta) {
+      let book = BOOK_MAP[state.lastRead.bookId] || BIBLE_BOOKS[0];
+      let ch = (state.lastRead.chapter || 1) + delta;
+
+      if (ch < 1) {
+        if (book.index === 0) { showToast('성경의 첫 장입니다.'); return; }
+        book = BIBLE_BOOKS[book.index - 1];
+        ch = book.chapters;
+      } else if (ch > book.chapters) {
+        if (book.index === BIBLE_BOOKS.length - 1) { showToast('성경의 마지막 장입니다.'); return; }
+        book = BIBLE_BOOKS[book.index + 1];
+        ch = 1;
+      }
+
+      state.lastRead.bookId = book.id;
+      state.lastRead.chapter = ch;
+      ui.swipeAnim = delta > 0 ? 'anim-slide-next' : 'anim-slide-prev';
+      saveState();
+      render();
+      document.getElementById('mainContent').scrollTop = 0;
+    }
+
+    /* ② 찬송 탭 */
+    function renderHymnTab(main) {
+      if (ui.hymnMode === 'list') {
+        main.innerHTML = `
+          <div class="p-3">
+            <div class="mb-3 flex items-center justify-between">
+              <span class="text-xs text-slate-500">새찬송가 1~645장 (번호 선택)</span>
+              <button id="listJumpBtn" type="button" class="touch-target rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white">장수 이동</button>
+            </div>
+            <div id="hymnListGrid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+        `;
+        const grid = document.getElementById('hymnListGrid');
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= 645; i++) {
+          const hasData = !!(state.hymns[i] && state.hymns[i].lyrics);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `touch-target rounded-xl border text-xs font-semibold active:scale-95 ${
+            hasData
+              ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+              : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800'
+          }`;
+          btn.textContent = String(i);
+          btn.onclick = () => {
+            state.lastRead.hymnNum = i;
+            ui.hymnMode = 'read';
+            ui.chromeVisible = false;
+            saveState();
+            render();
+          };
+          frag.appendChild(btn);
+        }
+        grid.appendChild(frag);
+        document.getElementById('listJumpBtn').onclick = openHymnJumpModal;
+        return;
+      }
+
+      const num = state.lastRead.hymnNum || 1;
+      const hymn = state.hymns[num] || null;
+      const wrapper = document.createElement('div');
+      wrapper.className = `min-h-full px-4 py-3 ${ui.swipeAnim}`;
+
+      wrapper.innerHTML = `
+        <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-brand-600 dark:text-brand-200">새찬송가 ${num}장</div>
+            <h2 class="text-lg font-bold">${escapeHtml(hymn?.title || '제목 미등록')}</h2>
+          </div>
+          <span class="text-xs text-slate-400">탭: 메뉴</span>
+        </div>
+        ${hymn?.scoreImage ? `<img src="${escapeHtml(hymn.scoreImage)}" alt="새찬송가 ${num}장 악보" class="mb-4 w-full rounded-xl border border-slate-200 dark:border-slate-700" onerror="this.style.display='none'" />` : ''}
+        ${hymn?.lyrics
+          ? `<div class="reader-text whitespace-pre-line pb-8">${escapeHtml(hymn.lyrics)}</div>`
+          : `<div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-800/50">
+              <p class="mb-1 text-sm font-bold">등록된 가사가 없습니다</p>
+              <p class="mb-4 text-xs text-slate-500">설정 탭에서 TXT 파일을 일괄 불러오거나 상단 검색(↗)을 이용하세요.</p>
+              <button id="goSettingsHymn" type="button" class="touch-target rounded-xl bg-brand-600 px-4 text-xs font-semibold text-white">설정 탭으로 이동</button>
+            </div>`
+        }
+      `;
+
+      wrapper.addEventListener('click', (e) => {
+        if (e.target.closest('button, a')) return;
+        ui.chromeVisible = !ui.chromeVisible;
+        updateChromeVisibility();
+      });
+      main.appendChild(wrapper);
+
+      const goBtn = document.getElementById('goSettingsHymn');
+      if (goBtn) goBtn.onclick = () => { ui.activeTab = 'settings'; ui.chromeVisible = true; render(); };
+
+      document.getElementById('floatPrevLabel').textContent = '이전 장';
+      document.getElementById('floatCenterLabel').textContent = '장수 이동';
+      document.getElementById('floatNextLabel').textContent = '다음 장';
+      document.getElementById('floatPrevBtn').onclick = () => moveHymn(-1);
+      document.getElementById('floatCenterBtn').onclick = openHymnJumpModal;
+      document.getElementById('floatNextBtn').onclick = () => moveHymn(1);
+    }
+
+    function moveHymn(delta) {
+      const next = (state.lastRead.hymnNum || 1) + delta;
+      if (next < 1 || next > 645) {
+        showToast(next < 1 ? '첫 번째 찬송가입니다.' : '마지막 찬송가(645장)입니다.');
+        return;
+      }
+      state.lastRead.hymnNum = next;
+      ui.swipeAnim = delta > 0 ? 'anim-slide-next' : 'anim-slide-prev';
+      saveState();
+      render();
+      document.getElementById('mainContent').scrollTop = 0;
+    }
+
+    function openHymnJumpModal() {
+      openModal(`
+        <div class="p-5">
+          <h3 class="mb-3 text-base font-bold">찬송가 장수 이동 (1~645)</h3>
+          <input id="hymnJumpInput" type="number" min="1" max="645" value="${state.lastRead.hymnNum || 1}" class="mb-4 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-center text-lg font-bold dark:border-slate-600 dark:bg-slate-900" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeModal()" class="touch-target rounded-xl bg-slate-100 text-sm font-semibold dark:bg-slate-700">취소</button>
+            <button id="hymnJumpConfirm" type="button" class="touch-target rounded-xl bg-brand-600 text-sm font-semibold text-white">이동</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('hymnJumpConfirm').onclick = () => {
+        const val = Number(document.getElementById('hymnJumpInput').value);
+        if (!val || val < 1 || val > 645) {
+          showToast('1~645 사이의 숫자를 입력하세요.', 'error');
+          return;
+        }
+        state.lastRead.hymnNum = val;
+        ui.hymnMode = 'read';
+        ui.chromeVisible = false;
+        saveState();
+        closeModal();
+        render();
+      };
+    }
+
+    /* ③ 검색 탭 (200ms 디바운스 + 최대 80건 + DocumentFragment) */
+    let searchTimer = null;
+    function renderSearchTab(main) {
+      main.innerHTML = `
+        <div class="p-3">
+          <div class="mb-2.5 flex gap-2">
+            <input id="searchInput" type="search" value="${escapeHtml(ui.searchQuery)}" placeholder="성경 본문, 책 이름, 찬송 번호/제목/가사 검색" class="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-700 dark:bg-slate-800" />
+          </div>
+          <div class="mb-3 grid grid-cols-3 gap-2">
+            ${[['all', '전체'], ['bible', '성경'], ['hymn', '찬송']].map(([k, label]) => `
+              <button data-filter="${k}" type="button" class="search-filter touch-target rounded-xl text-sm font-semibold ${ui.searchFilter === k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">${label}</button>
+            `).join('')}
+          </div>
+          <div id="searchMeta" class="mb-2 text-xs text-slate-500 dark:text-slate-400"></div>
+          <div id="searchResults" class="space-y-2"></div>
+        </div>
+      `;
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        ui.searchQuery = e.target.value;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(runSearchRender, 200);
+      });
+
+      document.querySelectorAll('.search-filter').forEach(btn => {
+        btn.onclick = () => {
+          ui.searchFilter = btn.dataset.filter;
+          render();
+        };
+      });
+
+      runSearchRender();
+    }
+
+    function runSearchRender() {
+      const q = ui.searchQuery.trim().toLowerCase();
+      const meta = document.getElementById('searchMeta');
+      const list = document.getElementById('searchResults');
+      if (!list || !meta) return;
+
+      list.innerHTML = '';
+      if (!q) {
+        meta.textContent = '검색어를 입력하면 최대 80건까지 표시됩니다.';
+        return;
+      }
+
+      const results = [];
+      const MAX = 80;
+
+      if (ui.searchFilter === 'all' || ui.searchFilter === 'bible') {
+        for (const book of BIBLE_BOOKS) {
+          if (results.length >= MAX) break;
+          if (book.name.includes(q) || book.short === q) {
+            results.push({ type: 'book', book });
+          }
+          const bData = state.bibleData[book.id];
+          if (!bData) continue;
+          for (const chKey of Object.keys(bData)) {
+            if (results.length >= MAX) break;
+            const verses = getVersesOfChapter(book.id, Number(chKey));
+            for (const v of verses) {
+              if (results.length >= MAX) break;
+              if (String(v.text).toLowerCase().includes(q)) {
+                results.push({ type: 'verse', book, chapter: Number(chKey), verse: v.verse, text: v.text });
+              }
+            }
+          }
+        }
+      }
+
+      if ((ui.searchFilter === 'all' || ui.searchFilter === 'hymn') && results.length < MAX) {
+        for (let n = 1; n <= 645; n++) {
+          if (results.length >= MAX) break;
+          const h = state.hymns[n];
+          const hitNum = String(n) === q || (q.length >= 2 && String(n).includes(q));
+          const hitTitle = h?.title && h.title.toLowerCase().includes(q);
+          const hitLyrics = h?.lyrics && h.lyrics.toLowerCase().includes(q);
+          if (hitNum || hitTitle || hitLyrics) {
+            results.push({ type: 'hymn', num: n, title: h?.title || '', lyrics: h?.lyrics || '' });
+          }
+        }
+      }
+
+      meta.textContent = `검색 결과 ${results.length}건${results.length >= MAX ? ' (최대 80건 제한)' : ''}`;
+      if (results.length === 0) {
+        list.innerHTML = `<div class="rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500 dark:bg-slate-800/50">일치하는 결과가 없습니다.</div>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      results.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800';
+        if (item.type === 'book') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold">[성경] ${item.book.name}</span>
+              <button type="button" class="touch-target rounded-lg bg-slate-100 px-3 text-xs font-semibold dark:bg-slate-700">장 선택</button>
+            </div>
+          `;
+          card.querySelector('button').onclick = () => {
+            state.lastRead.bookId = item.book.id;
+            ui.activeTab = 'bible';
+            ui.bibleMode = 'chapters';
+            render();
+          };
+        } else if (item.type === 'verse') {
+          const ref = `${item.book.name} ${item.chapter}:${item.verse}`;
+          card.innerHTML = `
+            <div class="mb-1.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-brand-600 dark:text-brand-200">${ref}</span>
+              <button type="button" class="add-weekly rounded-lg bg-brand-50 px-2.5 py-1.5 text-[11px] font-semibold text-brand-700 dark:bg-slate-700 dark:text-brand-200">주차 말씀 등록</button>
+            </div>
+            <p class="read-verse cursor-pointer text-sm leading-relaxed">${escapeHtml(item.text)}</p>
+          `;
+          card.querySelector('.read-verse').onclick = () => {
+            state.lastRead.bookId = item.book.id;
+            state.lastRead.chapter = item.chapter;
+            ui.activeTab = 'bible';
+            ui.bibleMode = 'read';
+            ui.chromeVisible = false;
+            saveState();
+            render();
+          };
+          card.querySelector('.add-weekly').onclick = () => openAddWeeklyModal({
+            bookId: item.book.id,
+            startChapter: item.chapter,
+            startVerse: item.verse,
+            endChapter: item.chapter,
+            endVerse: item.verse,
+            fallbackText: item.text
+          });
+        } else if (item.type === 'hymn') {
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">[찬송] ${item.num}장${item.title ? ' · ' + escapeHtml(item.title) : ''}</div>
+                ${item.lyrics ? `<p class="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.lyrics.replace(/\s+/g, ' '))}</p>` : ''}
+              </div>
+              <button type="button" class="touch-target shrink-0 rounded-lg bg-slate-100 px-3 text-xs font-semibold dark:bg-slate-700">보기</button>
+            </div>
+          `;
+          card.querySelector('button').onclick = () => {
+            state.lastRead.hymnNum = item.num;
+            ui.activeTab = 'hymn';
+            ui.hymnMode = 'read';
+            ui.chromeVisible = false;
+            saveState();
+            render();
+          };
+        }
+        frag.appendChild(card);
+      });
+      list.appendChild(frag);
+    }
+
+    /* 주차 말씀 연속 범위 등록 모달 (빠른 범위 버튼 + 실시간 참조 표기/본문 미리보기) */
+    function openAddWeeklyModal(init = {}) {
+      const nowYear = new Date().getFullYear();
+      const defaultBookId = init.bookId && BOOK_MAP[init.bookId] ? init.bookId : '1co';
+      const bookOptions = BIBLE_BOOKS.map(b =>
+        `<option value="${b.id}" ${b.id === defaultBookId ? 'selected' : ''}>${b.name}</option>`
+      ).join('');
+
+      const scInit = Number(init.startChapter) || (defaultBookId === '1co' ? 4 : 1);
+      const svInit = Number(init.startVerse) || (defaultBookId === '1co' ? 6 : 1);
+      const ecInit = Math.max(scInit, Number(init.endChapter) || scInit);
+      const evInit = Number(init.endVerse) || svInit;
+
+      openModal(`
+        <div class="max-h-[88dvh] overflow-y-auto p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-base font-bold">년도/주차 말씀 등록</h3>
+            <button type="button" onclick="closeModal()" class="touch-target rounded-xl px-2 text-sm text-slate-400">✕</button>
+          </div>
+
+          <div class="mb-2.5 grid grid-cols-2 gap-2">
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">년도</label>
+              <input id="wkYear" type="number" value="${nowYear}" class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold dark:border-slate-600 dark:bg-slate-900" />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs text-slate-500">주차 (1~53)</label>
+              <input id="wkWeek" type="number" min="1" max="53" value="1" class="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold dark:border-slate-600 dark:bg-slate-900" />
+            </div>
+          </div>
+
+          <label class="mb-1 block text-xs text-slate-500">성경 선택</label>
+          <select id="wkBook" class="mb-2.5 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold dark:border-slate-600 dark:bg-slate-900">${bookOptions}</select>
+
+          <div class="mb-2 grid grid-cols-2 gap-2">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-900/50">
+              <div class="mb-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">시작 장 / 절</div>
+              <div class="flex items-center gap-1">
+                <input id="wkStartCh" type="number" min="1" value="${scInit}" class="h-10 w-1/2 rounded-lg border border-slate-300 bg-white px-1 text-center text-sm font-semibold dark:border-slate-600 dark:bg-slate-800" />
+                <span class="text-[11px] text-slate-400">장</span>
+                <input id="wkStartV" type="number" min="1" value="${svInit}" class="h-10 w-1/2 rounded-lg border border-slate-300 bg-white px-1 text-center text-sm font-semibold dark:border-slate-600 dark:bg-slate-800" />
+                <span class="text-[11px] text-slate-400">절</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-900/50">
+              <div class="mb-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">끝 장 / 절</div>
+              <div class="flex items-center gap-1">
+                <input id="wkEndCh" type="number" min="1" value="${ecInit}" class="h-10 w-1/2 rounded-lg border border-slate-300 bg-white px-1 text-center text-sm font-semibold dark:border-slate-600 dark:bg-slate-800" />
+                <span class="text-[11px] text-slate-400">장</span>
+                <input id="wkEndV" type="number" min="1" value="${evInit}" class="h-10 w-1/2 rounded-lg border border-slate-300 bg-white px-1 text-center text-sm font-semibold dark:border-slate-600 dark:bg-slate-800" />
+                <span class="text-[11px] text-slate-400">절</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-2.5 flex flex-wrap gap-1.5">
+            <button type="button" data-quick="1" class="wk-quick-btn rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-semibold text-brand-700 active:scale-95 dark:border-slate-600 dark:bg-slate-700 dark:text-brand-200">+1절</button>
+            <button type="button" data-quick="2" class="wk-quick-btn rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-semibold text-brand-700 active:scale-95 dark:border-slate-600 dark:bg-slate-700 dark:text-brand-200">+2절</button>
+            <button type="button" data-quick="3" class="wk-quick-btn rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-2 text-xs font-semibold text-brand-700 active:scale-95 dark:border-slate-600 dark:bg-slate-700 dark:text-brand-200">+3절</button>
+            <button type="button" data-quick="end" class="wk-quick-btn rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-2 text-xs font-semibold text-slate-700 active:scale-95 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-200">같은 장 끝까지</button>
+          </div>
+
+          <div class="mb-2 flex items-center justify-between rounded-xl bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700 dark:bg-slate-700 dark:text-brand-200">
+            <span>참조 표기</span>
+            <span id="wkRefPreview"></span>
+          </div>
+
+          <label class="mb-1 block text-xs text-slate-500">말씀 미리보기 / 직접 수정 가능</label>
+          <textarea id="wkText" rows="4" class="mb-4 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-900" placeholder="등록된 본문이 있으면 자동으로 합쳐집니다."></textarea>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeModal()" class="touch-target rounded-xl bg-slate-100 text-sm font-semibold dark:bg-slate-700">취소</button>
+            <button id="wkSaveBtn" type="button" class="touch-target rounded-xl bg-brand-600 text-sm font-semibold text-white">등록</button>
+          </div>
+        </div>
+      `);
+
+      const bookEl = document.getElementById('wkBook');
+      const scEl = document.getElementById('wkStartCh');
+      const svEl = document.getElementById('wkStartV');
+      const ecEl = document.getElementById('wkEndCh');
+      const evEl = document.getElementById('wkEndV');
+      const refPreviewEl = document.getElementById('wkRefPreview');
+      const textEl = document.getElementById('wkText');
+
+      let manualEdited = false;
+      textEl.addEventListener('input', () => { manualEdited = true; });
+
+      function syncPreview(forceText = false) {
+        const bookId = bookEl.value;
+        const book = BOOK_MAP[bookId] || BIBLE_BOOKS[0];
+        const sc = Math.max(1, Math.min(Number(scEl.value) || 1, book.chapters));
+        const sv = Math.max(1, Number(svEl.value) || 1);
+        const ec = Math.max(sc, Math.min(Number(ecEl.value) || sc, book.chapters));
+        let ev = Math.max(1, Number(evEl.value) || 1);
+        if (ec === sc && ev < sv) ev = sv;
+
+        refPreviewEl.textContent = formatVerseRangeRef(book.name, sc, sv, ec, ev);
+        if (!manualEdited || forceText) {
+          const collected = collectVerseRangeText(bookId, sc, sv, ec, ev);
+          if (collected) textEl.value = collected;
+          else if (init.fallbackText && sc === scInit && ec === ecInit && sv === svInit && ev === evInit) {
+            textEl.value = init.fallbackText;
+          }
+        }
+      }
+
+      document.querySelectorAll('.wk-quick-btn').forEach(btn => {
+        btn.onclick = () => {
+          const q = btn.dataset.quick;
+          const sc = Math.max(1, Number(scEl.value) || 1);
+          const sv = Math.max(1, Number(svEl.value) || 1);
+          ecEl.value = String(sc);
+          if (q === 'end') {
+            const verses = getVersesOfChapter(bookEl.value, sc);
+            evEl.value = String(verses.length ? verses[verses.length - 1].verse : sv);
+          } else {
+            evEl.value = String(sv + Number(q));
+          }
+          manualEdited = false;
+          syncPreview(true);
+        };
+      });
+
+      [bookEl, scEl, svEl, ecEl, evEl].forEach(el => {
+        el.addEventListener('change', () => syncPreview(true));
+        el.addEventListener('input', () => syncPreview(false));
+      });
+      syncPreview(true);
+
+      document.getElementById('wkSaveBtn').onclick = () => {
+        const year = Number(document.getElementById('wkYear').value) || nowYear;
+        const week = Number(document.getElementById('wkWeek').value) || 1;
+        const bookId = bookEl.value;
+        const book = BOOK_MAP[bookId] || BIBLE_BOOKS[0];
+        const startChapter = Math.max(1, Math.min(Number(scEl.value) || 1, book.chapters));
+        const startVerse = Math.max(1, Number(svEl.value) || 1);
+        const endChapter = Math.max(startChapter, Math.min(Number(ecEl.value) || startChapter, book.chapters));
+        let endVerse = Math.max(1, Number(evEl.value) || 1);
+        if (endChapter === startChapter && endVerse < startVerse) endVerse = startVerse;
+
+        const ref = formatVerseRangeRef(book.name, startChapter, startVerse, endChapter, endVerse);
+        const text = textEl.value.trim();
+        if (!text) {
+          showToast('말씀 내용을 입력하거나 등록된 범위를 선택하세요.', 'error');
+          return;
+        }
+
+        state.weeklyVerses.push({
+          id: `w-${Date.now()}`,
+          year,
+          week,
+          bookId,
+          bookName: book.name,
+          startChapter,
+          startVerse,
+          endChapter,
+          endVerse,
+          ref,
+          text
+        });
+        state.weeklyVerses.sort((a, b) => a.year - b.year || a.week - b.week);
+        saveState();
+        ui.quizYear = year;
+        closeModal();
+        showToast(`${year}년 ${week}주차 (${ref}) 등록 완료!`, 'success');
+        if (ui.activeTab === 'quiz' || ui.activeTab === 'search') render();
+      };
+    }
+
+    /* ④ 기록 탭 (3열 그리드 버튼식 책 선택 + 장별 체크 모달 + 명칭 입력 추가) */
+    function openAddRecordModal() {
+      const nextNum = state.records.length + 1;
+      openModal(`
+        <div class="p-5">
+          <h3 class="mb-2 text-base font-bold">새 통독 기록 추가</h3>
+          <p class="mb-3 text-xs text-slate-500">예: 2026년 1독, 새벽기도 통독, 신약 집중</p>
+          <input id="newRecordNameInput" type="text" value="${nextNum}독" placeholder="기록 명칭 입력" class="mb-4 h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold dark:border-slate-600 dark:bg-slate-900" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeModal()" class="touch-target rounded-xl bg-slate-100 text-sm font-semibold dark:bg-slate-700">취소</button>
+            <button id="confirmAddRecordBtn" type="button" class="touch-target rounded-xl bg-brand-600 text-sm font-semibold text-white">등록</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('confirmAddRecordBtn').onclick = () => {
+        const name = document.getElementById('newRecordNameInput').value.trim();
+        if (!name) {
+          showToast('기록 명칭을 입력해 주세요.', 'error');
+          return;
+        }
+        const newRec = { id: `rec-${Date.now()}`, name, createdAt: new Date().toISOString().slice(0, 10), checked: {} };
+        state.records.push(newRec);
+        state.activeRecordId = newRec.id;
+        saveState();
+        closeModal();
+        showToast(`'${newRec.name}' 기록이 추가되었습니다.`, 'success');
+        render();
+      };
+    }
+
+    function openRecordBookModal(bookId) {
+      const rec = getActiveRecord();
+      const book = BOOK_MAP[bookId];
+      if (!book) return;
+
+      function refreshModalGrid() {
+        const grid = document.getElementById('recModalChapterGrid');
+        const countEl = document.getElementById('recModalCount');
+        if (!grid) return;
+        const frag = document.createDocumentFragment();
+        let readCount = 0;
+        for (let i = 1; i <= book.chapters; i++) {
+          const key = `${book.id}:${i}`;
+          const checked = !!rec.checked[key];
+          if (checked) readCount++;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `touch-target rounded-xl border text-sm font-semibold active:scale-95 ${
+            checked
+              ? 'border-emerald-500 bg-emerald-500 text-white'
+              : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+          }`;
+          btn.textContent = String(i);
+          btn.onclick = () => {
+            if (rec.checked[key]) delete rec.checked[key];
+            else rec.checked[key] = true;
+            saveState();
+            refreshModalGrid();
+            render();
+          };
+          frag.appendChild(btn);
+        }
+        grid.innerHTML = '';
+        grid.appendChild(frag);
+        if (countEl) countEl.textContent = `${readCount} / ${book.chapters}장 완료`;
+      }
+
+      openModal(`
+        <div class="max-h-[85dvh] overflow-y-auto p-5">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold">${book.name}</h3>
+              <p id="recModalCount" class="text-xs text-slate-500"></p>
+            </div>
+            <button type="button" onclick="closeModal()" class="touch-target rounded-xl px-2 text-sm text-slate-400">✕</button>
+          </div>
+          <div class="mb-3 grid grid-cols-2 gap-2">
+            <button id="recModalSelectAll" type="button" class="touch-target rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">전체 선택</button>
+            <button id="recModalClearAll" type="button" class="touch-target rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">전체 해제</button>
+          </div>
+          <div id="recModalChapterGrid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+      `);
+
+      document.getElementById('recModalSelectAll').onclick = () => {
+        for (let i = 1; i <= book.chapters; i++) rec.checked[`${book.id}:${i}`] = true;
+        saveState();
+        refreshModalGrid();
+        render();
+      };
+      document.getElementById('recModalClearAll').onclick = () => {
+        for (let i = 1; i <= book.chapters; i++) delete rec.checked[`${book.id}:${i}`];
+        saveState();
+        refreshModalGrid();
+        render();
+      };
+      refreshModalGrid();
+    }
+
+    function renderRecordTab(main) {
+      const rec = getActiveRecord();
+      const totalRead = countCheckedChapters(rec);
+      const pct = ((totalRead / TOTAL_BIBLE_CHAPTERS) * 100).toFixed(1);
+      const canDelete = state.records.length > 1 && totalRead >= TOTAL_BIBLE_CHAPTERS;
+      const books = BIBLE_BOOKS.filter(b => b.testament === ui.recordTestament);
+
+      main.innerHTML = `
+        <div class="p-3">
+          <div class="mb-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <div class="mb-2 flex items-center gap-2">
+              <select id="recordSelect" class="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm font-bold dark:border-slate-600 dark:bg-slate-900">
+                ${state.records.map(r => `<option value="${r.id}" ${r.id === rec.id ? 'selected' : ''}>${escapeHtml(r.name)} (${countCheckedChapters(r)}/${TOTAL_BIBLE_CHAPTERS})</option>`).join('')}
+              </select>
+              <button id="addRecordBtn" type="button" class="touch-target shrink-0 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white">+ 추가</button>
+              <button id="delRecordBtn" type="button" class="touch-target shrink-0 rounded-xl px-3 text-xs font-semibold ${canDelete ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-400 dark:bg-slate-700'}" ${canDelete ? '' : 'disabled'}>삭제</button>
+            </div>
+            <div class="mb-1 flex justify-between text-xs font-semibold">
+              <span>전체 진행률</span>
+              <span class="text-brand-600 dark:text-brand-200">${totalRead} / ${TOTAL_BIBLE_CHAPTERS}장 (${pct}%)</span>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+              <div class="h-full rounded-full bg-brand-600 transition-all" style="width:${pct}%"></div>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-400">완독한 기록(1,189장 전체)만 삭제 가능하며 최소 1개는 유지됩니다.</p>
+          </div>
+
+          <div class="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+            <button id="recOtBtn" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.recordTestament === 'OT' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">구약 (39권)</button>
+            <button id="recNtBtn" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.recordTestament === 'NT' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">신약 (27권)</button>
+          </div>
+
+          <div id="recBookGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      `;
+
+      const bookGrid = document.getElementById('recBookGrid');
+      const frag = document.createDocumentFragment();
+      books.forEach(b => {
+        let done = 0;
+        for (let i = 1; i <= b.chapters; i++) {
+          if (rec.checked[ `${b.id}:${i}` ]) done++;
+        }
+        const isComplete = done === b.chapters;
+        const hasProgress = done > 0 && done < b.chapters;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `touch-target flex flex-col items-center justify-center rounded-xl border px-2 py-2.5 text-center shadow-sm active:scale-95 ${
+          isComplete
+            ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+            : hasProgress
+              ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-slate-700 dark:text-brand-200'
+              : 'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+        }`;
+        btn.innerHTML = `<span class="text-sm font-semibold">${b.name}</span><span class="mt-0.5 text-[11px] opacity-80">${done}/${b.chapters}장</span>`;
+        btn.onclick = () => openRecordBookModal(b.id);
+        frag.appendChild(btn);
+      });
+      bookGrid.appendChild(frag);
+
+      document.getElementById('recordSelect').onchange = (e) => {
+        state.activeRecordId = e.target.value;
+        saveState();
+        render();
+      };
+      document.getElementById('addRecordBtn').onclick = openAddRecordModal;
+      document.getElementById('delRecordBtn').onclick = () => {
+        if (!canDelete) return;
+        state.records = state.records.filter(r => r.id !== rec.id);
+        state.activeRecordId = state.records[0].id;
+        saveState();
+        showToast('완독 기록이 삭제되었습니다.');
+        render();
+      };
+      document.getElementById('recOtBtn').onclick = () => { ui.recordTestament = 'OT'; render(); };
+      document.getElementById('recNtBtn').onclick = () => { ui.recordTestament = 'NT'; render(); };
+    }
+
+    /* ⑤ 시험 탭 (빈칸채우기 퀴즈 & 타이핑 시험) */
+    function renderQuizTab(main) {
+      const years = Array.from(new Set([new Date().getFullYear(), ...state.weeklyVerses.map(v => v.year)])).sort((a, b) => b - a);
+      if (!years.includes(ui.quizYear)) ui.quizYear = years[0];
+      const yearVerses = state.weeklyVerses.filter(v => v.year === ui.quizYear);
+
+      main.innerHTML = `
+        <div class="p-3">
+          <div class="mb-3 flex items-center gap-2">
+            <select id="quizYearSelect" class="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold dark:border-slate-700 dark:bg-slate-800">
+              ${years.map(y => `<option value="${y}" ${y === ui.quizYear ? 'selected' : ''}>${y}년 말씀 (${state.weeklyVerses.filter(v => v.year === y).length}구절)</option>`).join('')}
+            </select>
+            <button id="addVerseDirectBtn" type="button" class="touch-target shrink-0 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white">+ 말씀 등록</button>
+          </div>
+          <div class="mb-3 grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1 dark:bg-slate-800">
+            <button id="quizBlankTab" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.quizTab === 'blank' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">빈칸채우기</button>
+            <button id="quizTypingTab" type="button" class="touch-target rounded-xl text-sm font-bold ${ui.quizTab === 'typing' ? 'bg-white text-brand-600 shadow dark:bg-slate-700 dark:text-white' : 'text-slate-500'}">타이핑 시험</button>
+          </div>
+          <div id="quizBody"></div>
+        </div>
+      `;
+
+      document.getElementById('quizYearSelect').onchange = (e) => {
+        ui.quizYear = Number(e.target.value);
+        ui.blankCurrent = null;
+        ui.typingState = null;
+        render();
+      };
+      document.getElementById('addVerseDirectBtn').onclick = () => openAddWeeklyModal();
+      document.getElementById('quizBlankTab').onclick = () => { ui.quizTab = 'blank'; render(); };
+      document.getElementById('quizTypingTab').onclick = () => { ui.quizTab = 'typing'; render(); };
+
+      const body = document.getElementById('quizBody');
+      if (yearVerses.length === 0) {
+        body.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700">${ui.quizYear}년에 등록된 주간 말씀이 없습니다.<br/>상단 '+ 말씀 등록' 또는 검색 탭에서 등록해 주세요.</div>`;
+        return;
+      }
+
+      if (ui.quizTab === 'blank') renderBlankQuiz(body, yearVerses);
+      else renderTypingExam(body, yearVerses);
+    }
+
+    function renderBlankQuiz(body, yearVerses) {
+      if (!ui.blankCurrent || !yearVerses.some(v => v.id === ui.blankCurrent.verse.id)) {
+        const picked = yearVerses[Math.floor(Math.random() * yearVerses.length)];
+        const words = picked.text.trim().split(/\s+/).filter(Boolean);
+        const targetIdx = words.length > 2 ? Math.floor(Math.random() * (words.length - 1)) : 0;
+        ui.blankCurrent = { verse: picked, words, targetIdx, answer: words[targetIdx], userInput: '', result: null };
+      }
+      const q = ui.blankCurrent;
+      const masked = q.words.map((w, i) => i === q.targetIdx
+        ? `<span class="inline-block min-w-[64px] rounded bg-brand-100 px-2 py-0.5 text-center font-bold text-brand-700 dark:bg-brand-700/40 dark:text-brand-200">( ? )</span>`
+        : escapeHtml(w)
+      ).join(' ');
+
+      body.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold dark:bg-slate-700">${q.verse.year}년 ${q.verse.week}주차 · ${escapeHtml(q.verse.ref)}</span>
+            <button id="blankNextBtn" type="button" class="touch-target px-2 text-xs font-semibold text-brand-600 dark:text-brand-200">다른 문제 ›</button>
+          </div>
+          <p class="mb-4 text-base leading-relaxed">${masked}</p>
+          <div class="flex gap-2">
+            <input id="blankInput" type="text" value="${escapeHtml(q.userInput)}" placeholder="빈칸에 들어갈 어절 입력" class="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm dark:border-slate-600 dark:bg-slate-900" />
+            <button id="blankSubmitBtn" type="button" class="touch-target shrink-0 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white">제출</button>
+          </div>
+          ${q.result ? `
+            <div class="mt-4 rounded-xl p-3 text-sm ${q.result.isExact ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-200' : 'bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-200'}">
+              <div class="mb-1 font-bold">${q.result.isExact ? '정답입니다!' : '아쉽습니다. 틀린 부분을 확인하세요.'}</div>
+              <div>비교: ${q.result.html}</div>
+              <div class="mt-1.5 text-xs opacity-80">정답 어절: ${escapeHtml(q.answer)}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('blankSubmitBtn').onclick = () => {
+        const val = document.getElementById('blankInput').value.trim();
+        q.userInput = val;
+        q.result = buildWordDiffHtml(q.answer, val);
+        render();
+      };
+      document.getElementById('blankNextBtn').onclick = () => {
+        ui.blankCurrent = null;
+        render();
+      };
+    }
+
+    function renderTypingExam(body, yearVerses) {
+      if (!ui.typingState || ui.typingState.year !== ui.quizYear) {
+        ui.typingState = { year: ui.quizYear, index: 0, answers: [], done: false };
+      }
+      const ts = ui.typingState;
+
+      if (ts.done) {
+        let exactCount = 0;
+        const details = yearVerses.map((v, i) => {
+          const diff = buildWordDiffHtml(v.text, ts.answers[i] || '');
+          if (diff.isExact) exactCount++;
+          return { v, diff };
+        });
+
+        body.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+            <div class="mb-3 text-center">
+              <div class="text-xs text-slate-400">${ui.quizYear}년 타이핑 시험 결과</div>
+              <div class="mt-1 text-2xl font-bold text-brand-600 dark:text-brand-200">${exactCount} / ${yearVerses.length} 정답</div>
+            </div>
+            <div class="space-y-3">
+              ${details.map(({ v, diff }) => `
+                <div class="rounded-xl border p-3 text-sm ${diff.isExact ? 'border-emerald-300 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-900/20' : 'border-red-300 bg-red-50/50 dark:border-red-800 dark:bg-red-900/20'}">
+                  <div class="mb-1 flex justify-between text-xs font-bold">
+                    <span>${v.week}주차 · ${escapeHtml(v.ref)}</span>
+                    <span>${diff.isExact ? '✓ 정답' : '✗ 오답'}</span>
+                  </div>
+                  <div class="leading-relaxed">${diff.html}</div>
+                </div>
+              `).join('')}
+            </div>
+            <button id="typingRetryBtn" type="button" class="touch-target mt-4 w-full rounded-xl bg-brand-600 text-sm font-semibold text-white">다시 시험 보기</button>
+          </div>
+        `;
+        document.getElementById('typingRetryBtn').onclick = () => {
+          ui.typingState = null;
+          render();
+        };
+        return;
+      }
+
+      const current = yearVerses[ts.index];
+      body.innerHTML = `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <div class="mb-2 flex justify-between text-xs font-semibold text-slate-500">
+            <span>${current.year}년 ${current.week}주차</span>
+            <span>${ts.index + 1} / ${yearVerses.length}</span>
+          </div>
+          <div class="mb-3 rounded-xl bg-brand-50 p-3 text-center text-lg font-bold text-brand-700 dark:bg-slate-900 dark:text-brand-200">${escapeHtml(current.ref)}</div>
+          <textarea id="typingInput" rows="5" placeholder="위 구절의 말씀을 정확히 입력하세요." class="mb-3 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm leading-relaxed dark:border-slate-600 dark:bg-slate-900"></textarea>
+          <button id="typingNextBtn" type="button" class="touch-target w-full rounded-xl bg-brand-600 text-sm font-semibold text-white">${ts.index + 1 === yearVerses.length ? '제출 및 결과 보기' : '다음 문제'}</button>
+        </div>
+      `;
+      document.getElementById('typingNextBtn').onclick = () => {
+        ts.answers[ts.index] = document.getElementById('typingInput').value.trim();
+        if (ts.index + 1 >= yearVerses.length) ts.done = true;
+        else ts.index += 1;
+        render();
+      };
+    }
+
+    /* ⑥ 설정 탭 */
+    function renderSettingsTab(main) {
+      const s = state.settings;
+      const loadedBooks = Object.keys(state.bibleData).length;
+      const loadedHymns = Object.keys(state.hymns).length;
+
+      main.innerHTML = `
+        <div class="space-y-4 p-3">
+          <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+            <h2 class="mb-3 text-sm font-bold">화면 및 글꼴</h2>
+            <div class="mb-3">
+              <div class="mb-1.5 text-xs text-slate-500">테마</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[['system', '폰설정'], ['light', '화이트'], ['dark', '다크']].map(([k, l]) => `
+                  <button data-theme="${k}" type="button" class="set-theme touch-target rounded-xl border text-xs font-semibold ${s.theme === k ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-600'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="mb-1.5 text-xs text-slate-500">글꼴</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[['sans', '고딕체'], ['serif', '궁서체'], ['d2coding', 'D2Coding']].map(([k, l]) => `
+                  <button data-font="${k}" type="button" class="set-font touch-target rounded-xl border text-xs font-semibold ${s.font === k ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 dark:border-slate-600'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="mb-1 flex justify-between text-xs"><span class="text-slate-500">글자 크기</span><strong>${s.fontSize}px</strong></div>
+              <input id="setFontSize" type="range" min="13" max="26" step="1" value="${s.fontSize}" class="w-full accent-brand-600" />
+            </div>
+            <div>
+              <div class="mb-1 flex justify-between text-xs"><span class="text-slate-500">줄 간격</span><strong>${s.lineHeight}</strong></div>
+              <input id="setLineHeight" type="range" min="1.3" max="2.4" step="0.05" value="${s.lineHeight}" class="w-full accent-brand-600" />
+            </div>
+            <div class="reader-text mt-3 rounded-xl bg-slate-50 p-3 text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+              태초에 하나님이 천지를 창조하시니라 (미리보기)
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+            <h2 class="mb-1 text-sm font-bold">데이터 관리</h2>
+            <p class="mb-3 text-xs text-slate-500">현재 성경 ${loadedBooks}권 / 찬송가 ${loadedHymns}장 등록됨</p>
+
+            <button id="fetchBibleBtn" type="button" class="touch-target mb-2.5 flex w-full items-center justify-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white">개역한글판 성경 불러오기 (GitHub)</button>
+            <div id="fetchStatus" class="mb-3 hidden rounded-xl bg-brand-50 p-2.5 text-center text-xs font-medium text-brand-700 dark:bg-slate-900 dark:text-brand-200"></div>
+
+            <label class="touch-target mb-2.5 flex w-full cursor-pointer items-center justify-center rounded-xl border border-brand-600 text-sm font-semibold text-brand-600 dark:text-brand-200">
+              찬송가 TXT 일괄 불러오기 (다중 선택)
+              <input id="hymnTxtInput" type="file" accept=".txt" multiple class="hidden" />
+            </label>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button id="exportJsonBtn" type="button" class="touch-target rounded-xl bg-slate-100 text-xs font-semibold dark:bg-slate-700">백업 내보내기</button>
+              <label class="touch-target flex cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-xs font-semibold dark:bg-slate-700">
+                복구
+                <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="resetAllBtn" type="button" class="touch-target rounded-xl bg-red-600 text-xs font-semibold text-white">초기화</button>
+            </div>
+          </section>
+        </div>
+      `;
+
+      document.querySelectorAll('.set-theme').forEach(b => b.onclick = () => { state.settings.theme = b.dataset.theme; saveState(); render(); });
+      document.querySelectorAll('.set-font').forEach(b => b.onclick = () => { state.settings.font = b.dataset.font; saveState(); render(); });
+      document.getElementById('setFontSize').oninput = (e) => { state.settings.fontSize = Number(e.target.value); applyThemeAndTypography(); saveState(); };
+      document.getElementById('setFontSize').onchange = () => render();
+      document.getElementById('setLineHeight').oninput = (e) => { state.settings.lineHeight = Number(e.target.value); applyThemeAndTypography(); saveState(); };
+      document.getElementById('setLineHeight').onchange = () => render();
+
+      document.getElementById('fetchBibleBtn').onclick = fetchKoreanBibleFromGitHub;
+      document.getElementById('hymnTxtInput').onchange = handleHymnTxtUpload;
+
+      document.getElementById('exportJsonBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `word_and_praise_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('백업 JSON 파일을 저장했습니다.', 'success');
+      };
+
+      document.getElementById('importJsonInput').onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+          state = { ...createInitialState(), ...parsed };
+          saveState();
+          showToast('백업 데이터를 복구했습니다.', 'success');
+          render();
+        } catch (err) {
+          showToast('유효한 JSON 백업 파일이 아닙니다.', 'error');
+        }
+      };
+
+      document.getElementById('resetAllBtn').onclick = () => {
+        openModal(`
+          <div class="p-5">
+            <h3 class="mb-2 text-base font-bold text-red-600">전체 데이터 초기화</h3>
+            <p class="mb-4 text-sm text-slate-600 dark:text-slate-300">저장된 성경 본문, 찬송가, 통독 기록, 주간 말씀이 모두 초기 상태로 돌아갑니다. 계속하시겠습니까?</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="closeModal()" class="touch-target rounded-xl bg-slate-100 text-sm font-semibold dark:bg-slate-700">취소</button>
+              <button id="confirmResetBtn" type="button" class="touch-target rounded-xl bg-red-600 text-sm font-semibold text-white">초기화</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('confirmResetBtn').onclick = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state = createInitialState();
+          saveState();
+          closeModal();
+          showToast('초기화가 완료되었습니다.');
+          render();
+        };
+      };
+    }
+
+    async function fetchKoreanBibleFromGitHub() {
+      const status = document.getElementById('fetchStatus');
+      const btn = document.getElementById('fetchBibleBtn');
+      const urls = [
+        'https://raw.githubusercontent.com/thiagobodruk/bible/master/json/ko_ko.json',
+        'https://raw.githubusercontent.com/thiagobodruk/bible/master/json/ko_krv.json'
+      ];
+      status.classList.remove('hidden');
+      btn.disabled = true;
+
+      for (const url of urls) {
+        try {
+          status.textContent = `불러오는 중... (${url.split('/').pop()})`;
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const rawText = await res.text();
+          const data = JSON.parse(rawText.replace(/^\uFEFF/, ''));
+          if (!Array.isArray(data) || data.length < 66) continue;
+
+          const converted = {};
+          BIBLE_BOOKS.forEach((bookMeta, idx) => {
+            const chapters = data[idx]?.chapters;
+            if (!Array.isArray(chapters)) return;
+            converted[bookMeta.id] = {};
+            chapters.forEach((versesArr, chIdx) => {
+              converted[bookMeta.id][chIdx + 1] = versesArr;
+            });
+          });
+          state.bibleData = converted;
+          const saved = saveState();
+          status.textContent = saved
+            ? '성경 66권 전체 불러오기 및 저장 완료!'
+            : '변환 완료 (브라우저 저장 공간 한도 도달)';
+          showToast('개역한글판 성경 데이터를 불러왔습니다.', saved ? 'success' : 'error');
+          btn.disabled = false;
+          render();
+          return;
+        } catch (err) {}
+      }
+      status.textContent = '불러오기에 실패했습니다. 네트워크 연결을 확인하거나 JSON 복구를 이용해 주세요.';
+      btn.disabled = false;
+      showToast('성경 데이터를 불러오지 못했습니다.', 'error');
+    }
+
+    async function decodeTextAuto(file) {
+      const buf = await file.arrayBuffer();
+      const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+      if (utf8.includes('\uFFFD')) {
+        try { return new TextDecoder('euc-kr').decode(buf); } catch (e) { return utf8; }
+      }
+      return utf8;
+    }
+
+    async function handleHymnTxtUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let count = 0;
+
+      for (const file of files) {
+        try {
+          const text = (await decodeTextAuto(file)).replace(/^\uFEFF/, '').trim();
+          const firstLine = text.split(/\r?\n/)[0] || '';
+          const match = file.name.match(/(\d{1,3})/) || firstLine.match(/(\d{1,3})/);
+          if (!match) continue;
+          const num = Number(match[1]);
+          if (num < 1 || num > 645) continue;
+
+          const title = firstLine.replace(/^\d+[\.\s\-장]*/, '').trim() || `새찬송가 ${num}장`;
+          state.hymns[num] = { title, lyrics: text };
+          count++;
+        } catch (err) {}
+      }
+
+      saveState();
+      showToast(`총 ${count}개의 찬송가 가사가 등록되었습니다.`, count > 0 ? 'success' : 'error');
+      render();
+    }
+
+    /*************************************************************************
+     * 8. 좌우 스와이프 제스처 & 하단 탭 이벤트 연결
+     *************************************************************************/
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const mainEl = document.getElementById('mainContent');
+
+    mainEl.addEventListener('touchstart', (e) => {
+      if (!isReaderMode()) return;
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    mainEl.addEventListener('touchend', (e) => {
+      if (!isReaderMode()) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (ui.activeTab === 'bible') moveBibleChapter(dx < 0 ? 1 : -1);
+        else if (ui.activeTab === 'hymn') moveHymn(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.activeTab = btn.dataset.tab;
+        ui.chromeVisible = true;
+        render();
+        document.getElementById('mainContent').scrollTop = 0;
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
